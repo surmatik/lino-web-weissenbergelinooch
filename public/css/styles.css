@@ -1115,7 +1115,6 @@ a {
 .wx-day-spark-wrap {
   display: flex;
   flex-direction: column;
-  gap: 1px;
   min-width: 0;
   width: 100%;
 }
@@ -1123,8 +1122,16 @@ a {
 .wx-day-spark {
   display: block;
   width: 100%;
-  height: 40px;
+  height: 50px;
   overflow: visible;
+}
+
+.wx-daily-spark-axis {
+  display: grid;
+  grid-template-columns: 52px 26px 40px auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 2px 0 0;
 }
 
 .wx-day-spark-times {
@@ -1135,6 +1142,8 @@ a {
   font-weight: 600;
   color: rgba(31, 48, 56, 0.55);
   letter-spacing: 0.01em;
+  min-width: 0;
+  width: 100%;
 }
 
 .wx-day-spark-line {
@@ -1151,7 +1160,7 @@ a {
 .wx-day-spark-placeholder {
   min-width: 0;
   width: 100%;
-  height: 54px;
+  height: 50px;
 }
 
 .wx-facts {
@@ -1400,8 +1409,17 @@ a {
     min-height: 56px;
   }
 
+  .wx-daily-spark-axis {
+    grid-template-columns: 64px 28px 44px auto minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
   .wx-day-spark {
-    height: 48px;
+    height: 56px;
+  }
+
+  .wx-day-spark-placeholder {
+    height: 56px;
   }
 
   .wx-day-spark-times {
