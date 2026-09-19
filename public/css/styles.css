@@ -1344,7 +1344,7 @@ a {
   }
 
   .alpine-ridges {
-    height: clamp(280px, 55vh, 460px);
+    height: clamp(320px, 66vh, 520px);
     filter: drop-shadow(0 -12px 28px rgba(20, 55, 75, 0.35));
   }
 
