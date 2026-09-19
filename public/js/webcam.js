@@ -22,8 +22,8 @@
     }
     const mins = Number(minutesAgo);
     if (mins <= 0) return 'soeben';
-    if (mins === 1) return 'vor 1 Min.';
-    return `vor ${mins} Min.`;
+    if (mins === 1) return '1 Min.';
+    return `${mins} Min.`;
   }
 
   function updateScrubFill(index) {

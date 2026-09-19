@@ -1,4 +1,15 @@
-<footer class="site-footer glass-panel">
+<footer class="site-footer">
   <span>Erstellt von <a href="https://linoo.ch">Lino</a></span>
-  <a class="footer-link" href="https://github.com/surmatik/lino-web-weissenbergelinooch" target="_blank" rel="noopener noreferrer">GitHub</a>
+  <a href="https://github.com/surmatik/lino-web-weissenbergelinooch" target="_blank" rel="noopener noreferrer">GitHub</a>
 </footer>
+
+<nav class="mobile-dock glass-panel" aria-label="Mobile Navigation">
+  <a href="/" class="dock-item<%= typeof active !== 'undefined' && active === 'live' ? ' is-active' : '' %>">
+    <span class="dock-dot" aria-hidden="true"></span>
+    Live
+  </a>
+  <a href="/webcam" class="dock-item<%= typeof active !== 'undefined' && active === 'gallery' ? ' is-active' : '' %>">
+    Galerie
+  </a>
+  <a href="/#temp" class="dock-item">Temp</a>
+</nav>

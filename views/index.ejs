@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f14">
   <meta name="description" content="Live-Webcam Weissenberge, Glarus – aktuelles Bild, Temperatur und Archiv.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,80 +14,92 @@
 <body>
   <%- include('header', { active: 'live' }) %>
 
-  <main class="cam-page">
-    <section class="viewer" aria-label="Live Webcam">
-      <div class="viewer-shell">
-        <div class="viewer-frame">
-          <img
-            id="main-image"
-            src="<%= live.url %>?t=<%= cacheBust %>"
-            alt="Webcam Weissenberge"
-            width="1920"
-            height="1080"
-            decoding="async"
-            fetchpriority="high"
-            data-live-url="<%= live.url %>"
-          >
-          <div class="viewer-stamp glass-chip" id="viewer-stamp" aria-live="polite">
-            <span class="stamp-time" id="stamp-time"><%= live.timeLabel %></span>
-            <span class="stamp-meta">
-              <span id="stamp-date"><%= live.dateLabel %></span>
-              <span class="tz"><%= timezone.replace('_', ' ') %></span>
-            </span>
-          </div>
-          <div class="viewer-live glass-chip">
-            <span class="pulse" aria-hidden="true"></span>
-            LIVE
-          </div>
+  <main class="app-shell">
+    <section class="hero-card" aria-label="Live Webcam">
+      <div class="hero-media">
+        <img
+          id="main-image"
+          src="<%= live.url %>?t=<%= cacheBust %>"
+          alt="Webcam Weissenberge"
+          width="1920"
+          height="1080"
+          decoding="async"
+          fetchpriority="high"
+          data-live-url="<%= live.url %>"
+        >
+        <div class="hero-live glass-chip">
+          <span class="pulse" aria-hidden="true"></span>
+          LIVE
         </div>
-
-        <div class="info-bar glass-panel" id="info-bar">
-          <div class="metric">
-            <span class="metric-label">Standort</span>
-            <span class="metric-value metric-value-sm"><%= location %></span>
-          </div>
-          <div class="metric">
-            <span class="metric-label">Status</span>
-            <span class="metric-value metric-value-sm live-text">
-              <span class="pulse" aria-hidden="true"></span>
-              LIVE
-            </span>
-          </div>
-          <div class="metric">
-            <span class="metric-label">Aktualisiert</span>
-            <span class="metric-value metric-value-sm" id="updated-label">
-              <% if (live.minutesAgo === null) { %>
-                —
-              <% } else if (live.minutesAgo === 0) { %>
-                soeben
-              <% } else if (live.minutesAgo === 1) { %>
-                vor 1 Min.
-              <% } else { %>
-                vor <%= live.minutesAgo %> Min.
-              <% } %>
-            </span>
-          </div>
-          <div class="metric metric-temp">
-            <span class="metric-label">Temperatur</span>
-            <span class="metric-value info-temp" id="temp-reading">
-              <% if (temperature === null) { %>
-                —<span class="temp-unit">°C</span>
-              <% } else { %>
-                <%= temperature %><span class="temp-unit">°C</span>
-              <% } %>
-            </span>
-          </div>
+        <div class="hero-stamp glass-chip" id="viewer-stamp" aria-live="polite">
+          <span class="stamp-time" id="stamp-time"><%= live.timeLabel %></span>
+          <span class="stamp-meta">
+            <span id="stamp-date"><%= live.dateLabel %></span>
+            <span class="tz"><%= timezone.replace('_', ' ') %></span>
+          </span>
         </div>
       </div>
     </section>
 
-    <section class="filmstrip-section card" aria-label="Zeitreihe">
+    <section class="metrics-grid" id="info-bar" aria-label="Status">
+      <article class="metric-card">
+        <div class="metric-top">
+          <span class="metric-label">Standort</span>
+          <a class="icon-btn icon-btn-sm icon-btn-ghost" href="/#temp" aria-label="Zur Temperatur">↗</a>
+        </div>
+        <p class="metric-value metric-value-text"><%= location %></p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-top">
+          <span class="metric-label">Status</span>
+          <span class="icon-btn icon-btn-sm icon-btn-ghost" aria-hidden="true">◉</span>
+        </div>
+        <p class="metric-value live-text">
+          <span class="pulse" aria-hidden="true"></span>
+          LIVE
+        </p>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-top">
+          <span class="metric-label">Aktualisiert</span>
+        </div>
+        <p class="metric-value metric-value-md" id="updated-label">
+          <% if (live.minutesAgo === null) { %>
+            —
+          <% } else if (live.minutesAgo === 0) { %>
+            soeben
+          <% } else if (live.minutesAgo === 1) { %>
+            1 Min.
+          <% } else { %>
+            <%= live.minutesAgo %> Min.
+          <% } %>
+        </p>
+      </article>
+
+      <article class="metric-card metric-card-accent">
+        <div class="metric-top">
+          <span class="metric-label">Temperatur</span>
+          <a class="icon-btn icon-btn-sm" href="/#temp" aria-label="Wetter">↗</a>
+        </div>
+        <p class="metric-value" id="temp-reading">
+          <% if (temperature === null) { %>
+            —<span class="temp-unit">°C</span>
+          <% } else { %>
+            <%= temperature %><span class="temp-unit">°C</span>
+          <% } %>
+        </p>
+      </article>
+    </section>
+
+    <section class="card" aria-label="Zeitreihe">
       <div class="card-head">
         <div>
           <span class="section-label">Timeline</span>
           <h2 class="card-title">Letzte Aufnahmen</h2>
         </div>
-        <span class="filmstrip-meta" id="scrub-label">Live</span>
+        <span class="pill" id="scrub-label">Live</span>
       </div>
       <div class="scrubber">
         <input
@@ -119,55 +132,52 @@
       </div>
     </section>
 
-    <section class="below-grid">
-      <div class="panel card panel-weather" id="temp">
-        <div class="card-head">
-          <div>
-            <span class="section-label">Forecast</span>
-            <h2 class="card-title">Wetter / Temperatur</h2>
-          </div>
+    <section class="card" id="temp">
+      <div class="card-head">
+        <div>
+          <span class="section-label">Forecast</span>
+          <h2 class="card-title">Wetter</h2>
         </div>
-        <% if (forecast && forecast.length) { %>
-          <div class="forecast" role="list">
-            <% forecast.forEach((day) => { %>
-              <div class="forecast-day<%= day.isToday ? ' is-today' : '' %>" role="listitem">
-                <span class="forecast-weekday"><%= day.isToday ? 'Heute' : day.weekday %></span>
-                <span class="forecast-icon" data-icon="<%= day.icon %>" aria-hidden="true"></span>
-                <span class="forecast-label"><%= day.label %></span>
-                <span class="forecast-temps">
-                  <strong><%= day.high %>°</strong>
-                  <span><%= day.low %>°</span>
-                </span>
-              </div>
-            <% }) %>
-          </div>
-        <% } else { %>
-          <p class="panel-text">Wettervorhersage gerade nicht verfügbar.</p>
-        <% } %>
       </div>
+      <% if (forecast && forecast.length) { %>
+        <div class="forecast" role="list">
+          <% forecast.forEach((day) => { %>
+            <div class="forecast-day<%= day.isToday ? ' is-today' : '' %>" role="listitem">
+              <span class="forecast-weekday"><%= day.isToday ? 'Heute' : day.weekday %></span>
+              <span class="forecast-icon" data-icon="<%= day.icon %>" aria-hidden="true"></span>
+              <span class="forecast-temps">
+                <strong><%= day.high %>°</strong>
+                <span><%= day.low %>°</span>
+              </span>
+              <span class="forecast-bar" aria-hidden="true" style="--h: <%= Math.round(Math.max(18, Math.min(100, ((day.high + 10) / 40) * 100))) %>%"></span>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="panel-text">Wettervorhersage gerade nicht verfügbar.</p>
+      <% } %>
+    </section>
 
-      <div class="panel card panel-archive">
-        <div class="card-head">
-          <div>
-            <span class="section-label">Archive</span>
-            <h2 class="card-title">Galerie</h2>
-          </div>
-          <a class="icon-btn" href="/webcam" aria-label="Zur Galerie">↗</a>
+    <section class="card card-archive">
+      <div class="card-head">
+        <div>
+          <span class="section-label">Archive</span>
+          <h2 class="card-title">Galerie</h2>
         </div>
-        <p class="panel-text">Tagesarchiv durchsuchen und ältere Aufnahmen öffnen.</p>
-        <form class="date-jump" action="/webcam" method="get">
-          <label class="section-label" for="jump-date">Datum</label>
-          <div class="date-row">
-            <input type="date" id="jump-date" name="date" value="">
-            <button type="submit" class="btn-accent">Öffnen</button>
-          </div>
-        </form>
-        <a class="text-link" href="/webcam">Zur vollständigen Galerie ↗</a>
+        <a class="icon-btn" href="/webcam" aria-label="Zur Galerie">↗</a>
       </div>
+      <p class="panel-text">Ältere Aufnahmen nach Datum öffnen.</p>
+      <form class="date-jump" action="/webcam" method="get">
+        <label class="section-label" for="jump-date">Datum</label>
+        <div class="date-row">
+          <input type="date" id="jump-date" name="date" value="">
+          <button type="submit" class="btn-accent">Öffnen</button>
+        </div>
+      </form>
     </section>
   </main>
 
-  <%- include('footer') %>
+  <%- include('footer', { active: 'live' }) %>
 
   <script>
     window.WEISSENBERGE = {

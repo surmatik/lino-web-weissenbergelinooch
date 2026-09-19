@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f14">
   <meta name="description" content="Webcam-Archiv Weissenberge – Bilder nach Datum filtern.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,22 +14,25 @@
 <body>
   <%- include('header', { active: 'gallery' }) %>
 
-  <main class="gallery-page">
-    <div class="gallery-toolbar card">
-      <div>
-        <span class="section-label">Archive</span>
-        <h1>Galerie</h1>
-        <% if (typeof error !== 'undefined' && error) { %>
-          <p class="status error"><%= error %></p>
-        <% } else { %>
-          <p class="status">
-            <% if (selectedDate) { %>
-              <%= selectedDate %> · <%= totalImages %> Bilder
-            <% } else { %>
-              Alle Aufnahmen · <%= totalImages %> Bilder · Seite <%= page %>/<%= totalPages %>
-            <% } %>
-          </p>
-        <% } %>
+  <main class="app-shell gallery-page">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <span class="section-label">Archive</span>
+          <h1 class="card-title card-title-lg">Galerie</h1>
+          <% if (typeof error !== 'undefined' && error) { %>
+            <p class="status error"><%= error %></p>
+          <% } else { %>
+            <p class="status">
+              <% if (selectedDate) { %>
+                <%= selectedDate %> · <%= totalImages %> Bilder
+              <% } else { %>
+                <%= totalImages %> Bilder · Seite <%= page %>/<%= totalPages %>
+              <% } %>
+            </p>
+          <% } %>
+        </div>
+        <a class="icon-btn icon-btn-ghost" href="/" aria-label="Zurück zur Live-Ansicht">←</a>
       </div>
 
       <form class="date-filter" method="get" action="/webcam">
@@ -45,12 +49,12 @@
             <% } %>
           >
           <button type="submit" class="btn-accent">Filtern</button>
-          <% if (selectedDate) { %>
-            <a class="text-link" href="/webcam">Zurücksetzen</a>
-          <% } %>
         </div>
+        <% if (selectedDate) { %>
+          <a class="text-link" href="/webcam">Filter zurücksetzen</a>
+        <% } %>
       </form>
-    </div>
+    </section>
 
     <% if (availableDates.length) { %>
       <div class="date-chips" aria-label="Verfügbare Tage">
@@ -66,7 +70,7 @@
     <% if (images.length > 0) { %>
       <div class="archive-grid">
         <% images.forEach((image) => { %>
-          <a class="archive-item card" href="<%= image.url %>" target="_blank" rel="noopener noreferrer">
+          <a class="archive-item" href="<%= image.url %>" target="_blank" rel="noopener noreferrer">
             <img src="<%= image.url %>" alt="Webcam <%= image.label.dateLabel %> <%= image.label.timeLabel %>" loading="lazy" onerror="this.closest('a').classList.add('is-missing')">
             <span><%= image.label.dateLabel %> <%= image.label.timeLabel %></span>
           </a>
@@ -93,6 +97,6 @@
     <% } %>
   </main>
 
-  <%- include('footer') %>
+  <%- include('footer', { active: 'gallery' }) %>
 </body>
 </html>
