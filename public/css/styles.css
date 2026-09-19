@@ -8,11 +8,16 @@
   --line: rgba(36, 48, 55, 0.12);
   --pine: #3d5c4f;
   --slate: #4a616c;
-  --radius: 10px;
-  --shadow: 0 8px 24px rgba(36, 48, 55, 0.1);
+  --orange: #ff7a45;
+  --violet: #5b4dff;
+  --sky: #4eb6ff;
+  --radius: 26px;
+  --radius-md: 18px;
+  --radius-sm: 14px;
+  --shadow: 0 10px 28px rgba(36, 48, 55, 0.12);
   --font: "Source Sans 3", "Segoe UI", sans-serif;
   --max: 820px;
-  --dock-h: 64px;
+  --dock-h: 72px;
 }
 
 *,
@@ -139,7 +144,7 @@ a {
   width: min(100% - 24px, var(--max));
   margin: 12px auto 0;
   padding: 10px 14px;
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: var(--paper);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
@@ -157,7 +162,7 @@ a {
 .brand img {
   width: 32px;
   height: 32px;
-  border-radius: 4px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
@@ -222,7 +227,7 @@ a {
   align-items: center;
   gap: 7px;
   padding: 6px 10px;
-  border-radius: 4px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -236,7 +241,7 @@ a {
   align-items: flex-end;
   gap: 1px;
   padding: 8px 10px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -273,41 +278,69 @@ a {
 }
 
 .visual-card {
+  position: relative;
+  overflow: hidden;
   min-height: 0;
   padding: 10px 12px;
-  border-radius: var(--radius);
-  border: 1px solid var(--line);
-  box-shadow: none;
+  border-radius: var(--radius-md);
+  border: 0;
+  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   gap: 2px;
-  background: var(--paper-solid);
-  color: var(--ink);
+  color: #fff;
+}
+
+.visual-blob {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  right: -18px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: 0.35;
+  pointer-events: none;
 }
 
 .visual-card-temp {
-  background: #eef2f1;
+  background: linear-gradient(135deg, #ff8a3d 0%, #ff5a2a 55%, #e93d28 100%);
+}
+
+.visual-card-temp .visual-blob {
+  background: #ffc28a;
 }
 
 .visual-card-weather {
-  background: #e8eef2;
+  background: linear-gradient(135deg, #5b4dff 0%, #4f7dff 50%, #4eb6ff 100%);
+}
+
+.visual-card-weather .visual-blob {
+  background: #b8f3ff;
 }
 
 .metric-label {
+  position: relative;
+  z-index: 1;
   font-size: 11px;
   font-weight: 600;
-  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .metric-value {
+  position: relative;
+  z-index: 1;
   margin: 0;
   font-size: 1.35rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: #fff;
 }
 
 .metric-value-md {
@@ -319,14 +352,16 @@ a {
   font-size: 0.55em;
   font-weight: 600;
   vertical-align: super;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .visual-sub {
+  position: relative;
+  z-index: 1;
   margin: 0;
   font-size: 11px;
   font-weight: 600;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.88);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -343,9 +378,9 @@ a {
 .pill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 9px;
-  border-radius: 4px;
-  background: rgba(61, 92, 79, 0.1);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(61, 92, 79, 0.12);
   color: var(--pine);
   font-size: 12px;
   font-weight: 600;
@@ -405,7 +440,7 @@ a {
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: #fff;
   color: var(--muted);
   cursor: pointer;
@@ -465,42 +500,39 @@ a {
   align-items: center;
   gap: 6px;
   padding: 12px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   text-align: center;
   scroll-snap-align: start;
-  background: #eef2f4;
-  border: 1px solid var(--line);
-  color: var(--ink);
+  border: 0;
+  color: #fff;
 }
 
-.forecast-day.tone-0,
-.forecast-day.tone-1,
-.forecast-day.tone-2,
-.forecast-day.tone-3 {
-  background: #eef2f4;
-}
+.forecast-day.tone-0 { background: linear-gradient(160deg, #5b4dff, #6f8cff); }
+.forecast-day.tone-1 { background: linear-gradient(160deg, #2f5d4a, #4a7d66); }
+.forecast-day.tone-2 { background: linear-gradient(160deg, #ff7a45, #ff9a63); }
+.forecast-day.tone-3 { background: linear-gradient(160deg, #4a616c, #6a8492); }
 
 .forecast-day.is-today {
-  background: #e4ece8;
-  border-color: rgba(61, 92, 79, 0.28);
+  outline: 2px solid rgba(36, 48, 55, 0.18);
+  outline-offset: 1px;
 }
 
 .forecast-weekday {
   font-size: 11px;
   font-weight: 700;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.88);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .forecast-day.is-today .forecast-weekday {
-  color: var(--pine);
+  color: #fff;
 }
 
 .forecast-icon {
   width: 22px;
   height: 22px;
-  background: var(--slate);
+  background: rgba(255, 255, 255, 0.92);
   mask-size: contain;
   mask-repeat: no-repeat;
   mask-position: center;
@@ -553,7 +585,7 @@ a {
 }
 
 .forecast-temps span {
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .date-row {
@@ -576,7 +608,7 @@ a {
   color: var(--ink);
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 999px;
   padding: 10px 12px;
   min-height: 42px;
 }
@@ -612,7 +644,7 @@ a {
   gap: 4px;
   width: min(calc(100% - 24px), 320px);
   padding: 6px;
-  border-radius: 8px;
+  border-radius: 999px;
   background: rgba(248, 250, 251, 0.94);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
@@ -623,7 +655,7 @@ a {
   align-items: center;
   justify-content: center;
   min-height: 42px;
-  border-radius: 6px;
+  border-radius: 999px;
   text-decoration: none;
   color: var(--muted);
   font-size: 13px;
@@ -631,8 +663,8 @@ a {
 }
 
 .dock-item.is-active {
-  background: #e8eef0;
-  color: var(--ink);
+  background: #243037;
+  color: #fff;
 }
 
 .site-footer {
@@ -686,7 +718,7 @@ a {
   overflow: hidden;
   text-decoration: none;
   color: var(--muted);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--paper-solid);
   border: 1px solid var(--line);
 }

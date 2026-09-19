@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919b">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919c">
   <title>Weissenberge Webcam</title>
 </head>
 <body>
@@ -92,6 +92,7 @@
 
     <section class="visual-grid" id="info-bar" aria-label="Highlights">
       <article class="visual-card visual-card-temp">
+        <div class="visual-blob" aria-hidden="true"></div>
         <span class="metric-label">Temperatur</span>
         <p class="metric-value" id="temp-reading">
           <% if (temperature === null) { %>
@@ -105,6 +106,7 @@
 
       <% const today = forecast && forecast.length ? forecast[0] : null; %>
       <article class="visual-card visual-card-weather" id="temp">
+        <div class="visual-blob" aria-hidden="true"></div>
         <span class="metric-label">Heute</span>
         <% if (today) { %>
           <p class="metric-value metric-value-md"><%= today.high %>°</p>
