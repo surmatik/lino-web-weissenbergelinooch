@@ -82,6 +82,40 @@ app.get('/api/status', async (req, res) => {
   });
 });
 
+app.get('/wetter', async (req, res) => {
+  const [stationTemp, detail] = await Promise.all([
+    fetchTemperature(),
+    (async () => {
+      try {
+        return await weather.getDetailedWeather(7);
+      } catch (error) {
+        console.error('Wetterdetail fehlgeschlagen:', error.message);
+        return null;
+      }
+    })(),
+  ]);
+
+  if (!detail) {
+    return res.status(502).render('wetter', {
+      location: LOCATION,
+      stationTemp,
+      current: null,
+      today: null,
+      days: [],
+      error: 'Wetterdaten konnten gerade nicht geladen werden.',
+    });
+  }
+
+  res.render('wetter', {
+    location: LOCATION,
+    stationTemp,
+    current: detail.current,
+    today: detail.days[0] || null,
+    days: detail.days,
+    error: null,
+  });
+});
+
 app.get('/webcam', async (req, res) => {
   let page = parsePage(req.query.page);
   const selectedDate = parseDate(req.query.date);
