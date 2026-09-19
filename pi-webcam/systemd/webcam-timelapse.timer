@@ -1,0 +1,11 @@
+[Unit]
+Description=Weissenberge webcam timelapse after capture window (17:05)
+
+[Timer]
+OnCalendar=*-*-* 17:05:00
+Persistent=true
+AccuracySec=1min
+Unit=webcam-timelapse.service
+
+[Install]
+WantedBy=timers.target

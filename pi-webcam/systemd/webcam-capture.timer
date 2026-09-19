@@ -1,0 +1,13 @@
+[Unit]
+Description=Weissenberge webcam capture every 15 minutes (08:00–17:00)
+
+[Timer]
+# Every 15 minutes from 08:00 through 16:45, plus the final 17:00 slot.
+OnCalendar=*-*-* 08..16:00/15:00
+OnCalendar=*-*-* 17:00:00
+Persistent=true
+AccuracySec=1min
+Unit=webcam-capture.service
+
+[Install]
+WantedBy=timers.target

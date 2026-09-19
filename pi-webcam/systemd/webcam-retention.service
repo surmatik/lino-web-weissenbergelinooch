@@ -1,0 +1,17 @@
+[Unit]
+Description=Weissenberge webcam retention / cleanup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=scrawl-minimal-storm
+Group=scrawl-minimal-storm
+WorkingDirectory=/opt/weissenberge-webcam
+Environment=TZ=Europe/Zurich
+EnvironmentFile=-/opt/weissenberge-webcam/.env
+ExecStart=/opt/weissenberge-webcam/.venv/bin/python /opt/weissenberge-webcam/retention.py
+Nice=15
+
+[Install]
+WantedBy=multi-user.target

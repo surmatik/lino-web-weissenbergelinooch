@@ -1,0 +1,11 @@
+[Unit]
+Description=Weissenberge webcam retention daily at 03:00
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+AccuracySec=5min
+Unit=webcam-retention.service
+
+[Install]
+WantedBy=timers.target

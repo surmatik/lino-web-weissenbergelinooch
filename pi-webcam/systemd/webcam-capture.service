@@ -1,0 +1,20 @@
+[Unit]
+Description=Weissenberge webcam capture (fswebcam → raw/thumbs/DB)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=scrawl-minimal-storm
+Group=scrawl-minimal-storm
+SupplementaryGroups=video
+WorkingDirectory=/opt/weissenberge-webcam
+Environment=TZ=Europe/Zurich
+EnvironmentFile=-/opt/weissenberge-webcam/.env
+ExecStart=/opt/weissenberge-webcam/.venv/bin/python /opt/weissenberge-webcam/capture.py
+Nice=10
+# Do not tear down latest.jpg on failure — capture.py already leaves it alone.
+SuccessExitStatus=0
+
+[Install]
+WantedBy=multi-user.target

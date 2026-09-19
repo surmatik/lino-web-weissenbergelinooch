@@ -2,6 +2,8 @@ node_modules/
 dist/
 coverage/
 .env
+pi-webcam/.env
+pi-webcam/.venv/
 *.log
 .vscode/
 *:Zone.Identifier
