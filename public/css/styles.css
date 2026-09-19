@@ -1241,6 +1241,17 @@ a {
   color: rgba(255, 255, 255, 0.92);
 }
 
+.weather-source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+.weather-source a:hover {
+  opacity: 0.78;
+}
+
 @media (min-width: 860px) {
   :root {
     --max: 980px;
