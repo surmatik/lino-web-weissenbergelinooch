@@ -6,7 +6,7 @@
   <meta name="description" content="Live-Webcam Weissenberge, Glarus – aktuelles Bild, Temperatur und Archiv.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
   <title>Weissenberge Webcam</title>
 </head>
@@ -15,58 +15,77 @@
 
   <main class="cam-page">
     <section class="viewer" aria-label="Live Webcam">
-      <div class="viewer-frame">
-        <img
-          id="main-image"
-          src="<%= live.url %>?t=<%= cacheBust %>"
-          alt="Webcam Weissenberge"
-          width="1920"
-          height="1080"
-          decoding="async"
-          fetchpriority="high"
-          data-live-url="<%= live.url %>"
-        >
-        <div class="viewer-stamp glass-chip" id="viewer-stamp" aria-live="polite">
-          <span class="stamp-time" id="stamp-time"><%= live.timeLabel %></span>
-          <span class="stamp-meta">
-            <span id="stamp-date"><%= live.dateLabel %></span>
-            <span class="tz"><%= timezone.replace('_', ' ') %></span>
-          </span>
+      <div class="viewer-shell">
+        <div class="viewer-frame">
+          <img
+            id="main-image"
+            src="<%= live.url %>?t=<%= cacheBust %>"
+            alt="Webcam Weissenberge"
+            width="1920"
+            height="1080"
+            decoding="async"
+            fetchpriority="high"
+            data-live-url="<%= live.url %>"
+          >
+          <div class="viewer-stamp glass-chip" id="viewer-stamp" aria-live="polite">
+            <span class="stamp-time" id="stamp-time"><%= live.timeLabel %></span>
+            <span class="stamp-meta">
+              <span id="stamp-date"><%= live.dateLabel %></span>
+              <span class="tz"><%= timezone.replace('_', ' ') %></span>
+            </span>
+          </div>
+          <div class="viewer-live glass-chip">
+            <span class="pulse" aria-hidden="true"></span>
+            LIVE
+          </div>
         </div>
-      </div>
 
-      <div class="info-bar" id="info-bar">
-        <span class="info-location"><%= location %></span>
-        <span class="sep" aria-hidden="true">·</span>
-        <span class="live-badge" title="Live-Bild">
-          <span class="pulse" aria-hidden="true"></span>
-          LIVE
-        </span>
-        <span class="sep" aria-hidden="true">·</span>
-        <span class="info-updated" id="updated-label">
-          <% if (live.minutesAgo === null) { %>
-            Aktualisierung unbekannt
-          <% } else if (live.minutesAgo === 0) { %>
-            soeben aktualisiert
-          <% } else if (live.minutesAgo === 1) { %>
-            vor 1 Min. aktualisiert
-          <% } else { %>
-            vor <%= live.minutesAgo %> Min. aktualisiert
-          <% } %>
-        </span>
-        <span class="info-temp" id="temp-reading">
-          <% if (temperature === null) { %>
-            —<span class="temp-unit">°C</span>
-          <% } else { %>
-            <%= temperature %><span class="temp-unit">°C</span>
-          <% } %>
-        </span>
+        <div class="info-bar glass-panel" id="info-bar">
+          <div class="metric">
+            <span class="metric-label">Standort</span>
+            <span class="metric-value metric-value-sm"><%= location %></span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Status</span>
+            <span class="metric-value metric-value-sm live-text">
+              <span class="pulse" aria-hidden="true"></span>
+              LIVE
+            </span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Aktualisiert</span>
+            <span class="metric-value metric-value-sm" id="updated-label">
+              <% if (live.minutesAgo === null) { %>
+                —
+              <% } else if (live.minutesAgo === 0) { %>
+                soeben
+              <% } else if (live.minutesAgo === 1) { %>
+                vor 1 Min.
+              <% } else { %>
+                vor <%= live.minutesAgo %> Min.
+              <% } %>
+            </span>
+          </div>
+          <div class="metric metric-temp">
+            <span class="metric-label">Temperatur</span>
+            <span class="metric-value info-temp" id="temp-reading">
+              <% if (temperature === null) { %>
+                —<span class="temp-unit">°C</span>
+              <% } else { %>
+                <%= temperature %><span class="temp-unit">°C</span>
+              <% } %>
+            </span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="filmstrip-section" aria-label="Zeitreihe">
-      <div class="filmstrip-head">
-        <span class="section-label">Letzte Aufnahmen</span>
+    <section class="filmstrip-section card" aria-label="Zeitreihe">
+      <div class="card-head">
+        <div>
+          <span class="section-label">Timeline</span>
+          <h2 class="card-title">Letzte Aufnahmen</h2>
+        </div>
         <span class="filmstrip-meta" id="scrub-label">Live</span>
       </div>
       <div class="scrubber">
@@ -101,8 +120,13 @@
     </section>
 
     <section class="below-grid">
-      <div class="panel panel-weather" id="temp">
-        <div class="panel-title section-label">Wetter / Temperatur</div>
+      <div class="panel card panel-weather" id="temp">
+        <div class="card-head">
+          <div>
+            <span class="section-label">Forecast</span>
+            <h2 class="card-title">Wetter / Temperatur</h2>
+          </div>
+        </div>
         <% if (forecast && forecast.length) { %>
           <div class="forecast" role="list">
             <% forecast.forEach((day) => { %>
@@ -122,8 +146,14 @@
         <% } %>
       </div>
 
-      <div class="panel panel-archive">
-        <div class="panel-title section-label">Archiv / Galerie</div>
+      <div class="panel card panel-archive">
+        <div class="card-head">
+          <div>
+            <span class="section-label">Archive</span>
+            <h2 class="card-title">Galerie</h2>
+          </div>
+          <a class="icon-btn" href="/webcam" aria-label="Zur Galerie">↗</a>
+        </div>
         <p class="panel-text">Tagesarchiv durchsuchen und ältere Aufnahmen öffnen.</p>
         <form class="date-jump" action="/webcam" method="get">
           <label class="section-label" for="jump-date">Datum</label>
@@ -132,7 +162,7 @@
             <button type="submit" class="btn-accent">Öffnen</button>
           </div>
         </form>
-        <a class="text-link" href="/webcam">Zur vollständigen Galerie →</a>
+        <a class="text-link" href="/webcam">Zur vollständigen Galerie ↗</a>
       </div>
     </section>
   </main>

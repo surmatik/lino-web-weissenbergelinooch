@@ -18,18 +18,18 @@
 
   function formatUpdated(minutesAgo) {
     if (minutesAgo === null || minutesAgo === undefined || Number.isNaN(Number(minutesAgo))) {
-      return 'Aktualisierung unbekannt';
+      return '—';
     }
     const mins = Number(minutesAgo);
-    if (mins <= 0) return 'soeben aktualisiert';
-    if (mins === 1) return 'vor 1 Min. aktualisiert';
-    return `vor ${mins} Min. aktualisiert`;
+    if (mins <= 0) return 'soeben';
+    if (mins === 1) return 'vor 1 Min.';
+    return `vor ${mins} Min.`;
   }
 
   function updateScrubFill(index) {
     if (!scrubber || thumbs.length <= 1) return;
-    const pct = (index / (thumbs.length - 1)) * 100;
-    scrubber.style.background = `linear-gradient(90deg, var(--accent) 0%, rgba(62, 198, 216, 0.35) ${pct}%, rgba(255, 255, 255, 0.1) ${pct}%)`;
+      const pct = (index / (thumbs.length - 1)) * 100;
+    scrubber.style.background = `linear-gradient(90deg, var(--accent) 0%, rgba(200, 245, 66, 0.35) ${pct}%, rgba(255, 255, 255, 0.08) ${pct}%)`;
   }
 
   function setActive(index, { scroll = true } = {}) {
