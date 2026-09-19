@@ -1007,25 +1007,53 @@ a {
 
 @media (max-width: 860px) {
   .alpine-ridges {
-    height: clamp(220px, 42vh, 380px);
+    height: clamp(280px, 55vh, 460px);
+    filter: drop-shadow(0 -12px 28px rgba(20, 55, 75, 0.35));
   }
 
   .alpine-sky {
     background:
-      radial-gradient(ellipse 130% 75% at 50% -5%, #a8d4f0 0%, transparent 58%),
+      radial-gradient(ellipse 140% 80% at 50% -8%, #b8e0f6 0%, transparent 55%),
       linear-gradient(
         180deg,
-        #3f8fc4 0%,
-        #5ba3c9 30%,
-        #7bb8d4 55%,
-        #9bc4c8 75%,
-        #a8c9b8 100%
+        #2f82b8 0%,
+        #4a9ac6 28%,
+        #6bb0d2 52%,
+        #8fc0c8 72%,
+        #9fc4b4 100%
       );
+  }
+
+  .alpine-veil {
+    background: linear-gradient(
+      180deg,
+      rgba(47, 130, 184, 0.12) 0%,
+      rgba(91, 163, 201, 0.05) 40%,
+      rgba(20, 40, 48, 0.18) 78%,
+      rgba(14, 30, 36, 0.42) 100%
+    );
+  }
+
+  .alpine-bg-photo {
+    opacity: 0.4;
+  }
+
+  .app-shell {
+    gap: 18px;
+    padding: 16px 0 28px;
   }
 
   .visual-grid {
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 12px;
+  }
+
+  .forecast {
+    gap: 10px;
+  }
+
+  .card {
+    padding: 16px;
   }
 
   .visual-card {
