@@ -1,16 +1,10 @@
-<nav class="mobile-dock" aria-label="Mobile Navigation">
-  <a href="/" class="dock-item<%= typeof active !== 'undefined' && active === 'live' ? ' is-active' : '' %>" aria-label="Live">
-    <span class="dock-ico dock-home" aria-hidden="true"></span>
-  </a>
-  <a href="/webcam" class="dock-item<%= typeof active !== 'undefined' && active === 'gallery' ? ' is-active' : '' %>" aria-label="Galerie">
-    <span class="dock-ico dock-grid" aria-hidden="true"></span>
-  </a>
-  <a href="/#temp" class="dock-item" aria-label="Wetter">
-    <span class="dock-ico dock-weather" aria-hidden="true"></span>
-  </a>
-</nav>
-
 <footer class="site-footer">
   <span>Erstellt von <a href="https://linoo.ch">Lino</a></span>
   <a href="https://github.com/surmatik/lino-web-weissenbergelinooch" target="_blank" rel="noopener noreferrer">GitHub</a>
 </footer>
+
+<nav class="mobile-dock" aria-label="Mobile Navigation">
+  <a href="/" class="dock-item<%= typeof active !== 'undefined' && active === 'live' ? ' is-active' : '' %>">Live</a>
+  <a href="/webcam" class="dock-item<%= typeof active !== 'undefined' && active === 'gallery' ? ' is-active' : '' %>">Galerie</a>
+  <a href="/#temp" class="dock-item">Wetter</a>
+</nav>

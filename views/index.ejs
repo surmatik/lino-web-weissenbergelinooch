@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#d7e0e4">
+  <meta name="theme-color" content="#d4dde2">
   <meta name="description" content="Live-Webcam Weissenberge, Glarus – aktuelles Bild, Temperatur und Archiv.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
   <title>Weissenberge Webcam</title>
 </head>
@@ -92,7 +92,6 @@
 
     <section class="visual-grid" id="info-bar" aria-label="Highlights">
       <article class="visual-card visual-card-temp">
-        <div class="visual-blob" aria-hidden="true"></div>
         <span class="metric-label">Temperatur</span>
         <p class="metric-value" id="temp-reading">
           <% if (temperature === null) { %>
@@ -106,12 +105,10 @@
 
       <% const today = forecast && forecast.length ? forecast[0] : null; %>
       <article class="visual-card visual-card-weather" id="temp">
-        <div class="visual-blob" aria-hidden="true"></div>
         <span class="metric-label">Heute</span>
         <% if (today) { %>
           <p class="metric-value metric-value-md"><%= today.high %>°</p>
           <p class="visual-sub"><%= today.label %> · min <%= today.low %>°</p>
-          <span class="forecast-icon" data-icon="<%= today.icon %>" aria-hidden="true"></span>
         <% } else { %>
           <p class="metric-value metric-value-md">—</p>
           <p class="visual-sub">Wetter lädt…</p>
