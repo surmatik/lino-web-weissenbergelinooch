@@ -96,6 +96,7 @@ app.get('/wetter', async (req, res) => {
       stationTemp,
       current: null,
       today: null,
+      hours: [],
       days: [],
       error: 'Wetterdaten konnten gerade nicht geladen werden.',
     });
@@ -106,6 +107,7 @@ app.get('/wetter', async (req, res) => {
     stationTemp,
     current: detail.current,
     today: detail.days[0] || null,
+    hours: detail.hours,
     days: detail.days,
     error: null,
   });

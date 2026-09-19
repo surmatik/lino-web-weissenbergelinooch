@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919j">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919k">
   <title>Wetter – Weissenberge Webcam</title>
 </head>
-<body>
+<body class="page-weather">
   <div class="alpine-bg alpine-bg-static" aria-hidden="true">
     <div class="alpine-sky"></div>
     <div class="alpine-veil"></div>
@@ -47,143 +47,102 @@
   <%- include('header', { active: 'weather' }) %>
 
   <main class="app-shell weather-page">
-    <section class="card weather-hero-card">
-      <div class="card-head">
-        <div>
-          <span class="section-label">Aktuell · Wölflihoschet</span>
-          <h1 class="card-title card-title-lg">Wetter</h1>
-        </div>
-        <% if (stationTemp !== null) { %>
-          <span class="pill">Station <%= stationTemp %>°C</span>
-        <% } %>
-      </div>
-
-      <% if (error) { %>
+    <% if (error) { %>
+      <section class="wx-panel">
         <p class="status error"><%= error %></p>
-      <% } else if (current) { %>
-        <div class="weather-now">
-          <div class="weather-now-main">
-            <span class="forecast-icon weather-now-icon" data-icon="<%= current.icon %>" aria-hidden="true"></span>
-            <div>
-              <p class="weather-now-temp">
-                <% if (current.temperature === null) { %>—<% } else { %><%= current.temperature %><span class="temp-unit">°C</span><% } %>
-              </p>
-              <p class="weather-now-label"><%= current.label %></p>
-            </div>
-          </div>
-          <p class="weather-now-meta">
-            Gefühlt <%= current.feelsLike === null ? '—' : current.feelsLike + '°' %>
-            <% if (current.updatedAt) { %> · Stand <%= current.updatedAt %><% } %>
-          </p>
-        </div>
+      </section>
+    <% } else if (current) { %>
+      <section class="wx-hero" aria-label="Aktuelles Wetter">
+        <p class="wx-place">Wölflihoschet</p>
+        <p class="wx-temp">
+          <% if (current.temperature === null) { %>—<% } else { %><%= Math.round(current.temperature) %>°<% } %>
+        </p>
+        <p class="wx-condition"><%= current.label %></p>
+        <p class="wx-range">
+          <% if (today) { %>H:<%= today.high %>° · T:<%= today.low %>°<% } %>
+          <% if (current.feelsLike !== null) { %>
+            <span>· Gefühlt <%= Math.round(current.feelsLike) %>°</span>
+          <% } %>
+        </p>
+        <% if (stationTemp !== null) { %>
+          <p class="wx-station">Station <%= stationTemp %>°C</p>
+        <% } %>
+      </section>
 
-        <div class="detail-grid" role="list">
-          <div class="detail-tile" role="listitem">
-            <span class="detail-label">Luftfeuchtigkeit</span>
-            <strong class="detail-value"><%= current.humidity === null ? '—' : current.humidity + '%' %></strong>
+      <% if (hours && hours.length) { %>
+        <section class="wx-panel" aria-label="Stündlich">
+          <h2 class="wx-panel-title">Stündlich</h2>
+          <div class="wx-hourly" role="list">
+            <% hours.forEach((hour) => { %>
+              <div class="wx-hour<%= hour.isNow ? ' is-now' : '' %>" role="listitem">
+                <span class="wx-hour-time"><%= hour.isNow ? 'Jetzt' : hour.time %></span>
+                <span class="forecast-icon wx-hour-icon" data-icon="<%= hour.icon %>" aria-hidden="true"></span>
+                <% if (hour.precipProb !== null && hour.precipProb > 0) { %>
+                  <span class="wx-hour-rain"><%= hour.precipProb %>%</span>
+                <% } else { %>
+                  <span class="wx-hour-rain wx-hour-rain-empty"></span>
+                <% } %>
+                <span class="wx-hour-temp"><%= hour.temperature === null ? '—' : hour.temperature + '°' %></span>
+              </div>
+            <% }) %>
           </div>
-          <div class="detail-tile" role="listitem">
-            <span class="detail-label">Niederschlag</span>
-            <strong class="detail-value"><%= current.precipitation === null ? '—' : current.precipitation + ' mm' %></strong>
-          </div>
-          <div class="detail-tile" role="listitem">
-            <span class="detail-label">Wind</span>
-            <strong class="detail-value">
-              <%= current.windSpeed === null ? '—' : current.windSpeed + ' km/h' %>
-              <span class="detail-hint"><%= current.windDirection %></span>
-            </strong>
-          </div>
-          <div class="detail-tile" role="listitem">
-            <span class="detail-label">Böen</span>
-            <strong class="detail-value"><%= current.windGusts === null ? '—' : current.windGusts + ' km/h' %></strong>
-          </div>
-        </div>
+        </section>
       <% } %>
-    </section>
 
-    <% if (today) { %>
-      <section class="card">
-        <div class="card-head">
+      <% if (days && days.length) { %>
+        <section class="wx-panel" aria-label="7-Tage-Vorhersage">
+          <h2 class="wx-panel-title">7 Tage</h2>
+          <div class="wx-daily" role="list">
+            <% days.forEach((day) => { %>
+              <div class="wx-day<%= day.isToday ? ' is-today' : '' %>" role="listitem">
+                <span class="wx-day-name"><%= day.isToday ? 'Heute' : day.weekday %></span>
+                <span class="forecast-icon wx-day-icon" data-icon="<%= day.icon %>" aria-hidden="true"></span>
+                <span class="wx-day-rain"><%= day.precipProb === null || day.precipProb === 0 ? '' : day.precipProb + '%' %></span>
+                <span class="wx-day-temps">
+                  <span class="wx-day-low"><%= day.low %>°</span>
+                  <span class="wx-day-bar" aria-hidden="true"></span>
+                  <span class="wx-day-high"><%= day.high %>°</span>
+                </span>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+      <% } %>
+
+      <section class="wx-panel" aria-label="Details">
+        <h2 class="wx-panel-title">Details</h2>
+        <dl class="wx-facts">
           <div>
-            <span class="section-label">Heute</span>
-            <h2 class="card-title"><%= today.weekdayLong %></h2>
+            <dt>Luftfeuchtigkeit</dt>
+            <dd><%= current.humidity === null ? '—' : current.humidity + '%' %></dd>
           </div>
-        </div>
-        <div class="today-summary">
-          <div class="today-temps">
-            <span><strong><%= today.high %>°</strong> / <%= today.low %>°</span>
-            <span class="today-label"><%= today.label %></span>
+          <div>
+            <dt>Wind</dt>
+            <dd><%= current.windSpeed === null ? '—' : current.windSpeed + ' km/h ' + current.windDirection %></dd>
           </div>
-          <div class="detail-grid detail-grid-today" role="list">
-            <div class="detail-tile" role="listitem">
-              <span class="detail-label">Regenwahrscheinlichkeit</span>
-              <strong class="detail-value"><%= today.precipProb === null ? '—' : today.precipProb + '%' %></strong>
-            </div>
-            <div class="detail-tile" role="listitem">
-              <span class="detail-label">Niederschlag</span>
-              <strong class="detail-value"><%= today.precipSum === null ? '—' : today.precipSum + ' mm' %></strong>
-            </div>
-            <div class="detail-tile" role="listitem">
-              <span class="detail-label">Sonnenaufgang</span>
-              <strong class="detail-value"><%= today.sunrise %></strong>
-            </div>
-            <div class="detail-tile" role="listitem">
-              <span class="detail-label">Sonnenuntergang</span>
-              <strong class="detail-value"><%= today.sunset %></strong>
-            </div>
-            <div class="detail-tile" role="listitem">
-              <span class="detail-label">Wind max</span>
-              <strong class="detail-value">
-                <%= today.windMax === null ? '—' : today.windMax + ' km/h' %>
-                <span class="detail-hint"><%= today.windDirection %></span>
-              </strong>
-            </div>
-            <div class="detail-tile" role="listitem">
-              <span class="detail-label">UV-Index</span>
-              <strong class="detail-value"><%= today.uvIndex === null ? '—' : today.uvIndex %></strong>
-            </div>
+          <div>
+            <dt>Böen</dt>
+            <dd><%= current.windGusts === null ? '—' : current.windGusts + ' km/h' %></dd>
           </div>
-        </div>
+          <div>
+            <dt>Niederschlag</dt>
+            <dd><%= current.precipitation === null ? '—' : current.precipitation + ' mm' %></dd>
+          </div>
+          <% if (today) { %>
+            <div>
+              <dt>UV-Index</dt>
+              <dd><%= today.uvIndex === null ? '—' : today.uvIndex %></dd>
+            </div>
+            <div>
+              <dt>Sonne</dt>
+              <dd><%= today.sunrise %> – <%= today.sunset %></dd>
+            </div>
+          <% } %>
+        </dl>
       </section>
     <% } %>
 
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <span class="section-label">Vorhersage</span>
-          <h2 class="card-title">7 Tage</h2>
-        </div>
-      </div>
-      <% if (days && days.length) { %>
-        <div class="forecast-detail" role="list">
-          <% days.forEach((day, i) => { %>
-            <article class="forecast-row tone-<%= i % 4 %><%= day.isToday ? ' is-today' : '' %>" role="listitem">
-              <div class="forecast-row-head">
-                <div>
-                  <span class="forecast-weekday"><%= day.isToday ? 'Heute' : day.weekday %></span>
-                  <span class="forecast-row-label"><%= day.label %></span>
-                </div>
-                <span class="forecast-icon" data-icon="<%= day.icon %>" aria-hidden="true"></span>
-              </div>
-              <div class="forecast-row-temps">
-                <strong><%= day.high %>°</strong>
-                <span><%= day.low %>°</span>
-              </div>
-              <div class="forecast-row-meta">
-                <span>Regen <%= day.precipProb === null ? '—' : day.precipProb + '%' %></span>
-                <span><%= day.precipSum === null ? '—' : day.precipSum + ' mm' %></span>
-                <span>Wind <%= day.windMax === null ? '—' : day.windMax + ' km/h' %> <%= day.windDirection %></span>
-                <span><%= day.sunrise %> – <%= day.sunset %></span>
-              </div>
-            </article>
-          <% }) %>
-        </div>
-      <% } else if (!error) { %>
-        <p class="panel-text">Vorhersage gerade nicht verfügbar.</p>
-      <% } %>
-    </section>
-
-    <p class="weather-source">Daten: Open-Meteo · Stationstemperatur von Wölflihoschet</p>
+    <p class="weather-source">Open-Meteo · Station Wölflihoschet</p>
   </main>
 
   <%- include('footer', { active: 'weather' }) %>
