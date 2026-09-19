@@ -39,7 +39,7 @@ body {
   font-family: var(--font);
   font-size: 15px;
   line-height: 1.45;
-  background: #9ec4d8;
+  background: #5ba3c9;
   padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
   position: relative;
 }
@@ -50,6 +50,7 @@ body {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background: linear-gradient(180deg, #4a96c4 0%, #6eb0d4 42%, #8fc0d0 100%);
 }
 
 .alpine-bg-photo {
@@ -57,15 +58,29 @@ body {
   height: 100%;
   object-fit: cover;
   transform: scale(1.08);
-  filter: blur(18px) saturate(1.55) contrast(1.08) brightness(1.05);
-  opacity: 1;
+  filter: blur(20px) saturate(1.35) contrast(1.05) brightness(0.95);
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
 }
 
 .alpine-bg-static {
+  background: linear-gradient(180deg, #4a96c4 0%, #6eb0d4 40%, #8fc0d0 70%, #a8c9b8 100%);
+}
+
+.alpine-sky {
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(ellipse 90% 55% at 20% 15%, rgba(255, 196, 120, 0.55), transparent 55%),
-    radial-gradient(ellipse 70% 50% at 85% 10%, rgba(120, 190, 255, 0.65), transparent 50%),
-    linear-gradient(180deg, #7eb8d8 0%, #a8cfe0 35%, #c5dcc8 68%, #d8e4c8 100%);
+    radial-gradient(ellipse 120% 70% at 50% -10%, #9fd0ef 0%, transparent 58%),
+    radial-gradient(ellipse 60% 40% at 15% 18%, rgba(255, 220, 160, 0.35), transparent 55%),
+    linear-gradient(
+      180deg,
+      #3f8fc4 0%,
+      #5ba3c9 28%,
+      #7bb8d4 52%,
+      #9bc4c8 72%,
+      #b5d0c0 100%
+    );
 }
 
 .alpine-veil {
@@ -74,12 +89,11 @@ body {
   background:
     linear-gradient(
       180deg,
-      rgba(126, 184, 216, 0.28) 0%,
-      rgba(168, 207, 224, 0.22) 35%,
-      rgba(197, 220, 200, 0.45) 70%,
-      rgba(216, 228, 200, 0.78) 100%
-    ),
-    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 210, 140, 0.22), transparent 60%);
+      rgba(63, 143, 196, 0.15) 0%,
+      rgba(91, 163, 201, 0.08) 35%,
+      rgba(155, 196, 200, 0.2) 65%,
+      rgba(20, 40, 48, 0.35) 100%
+    );
 }
 
 .alpine-ridges {
@@ -88,8 +102,9 @@ body {
   right: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(120px, 22vh, 220px);
-  opacity: 0.95;
+  height: clamp(200px, 38vh, 340px);
+  opacity: 1;
+  filter: drop-shadow(0 -8px 24px rgba(30, 70, 90, 0.25));
 }
 
 .site-header,
@@ -839,6 +854,24 @@ a {
     padding-bottom: 24px;
   }
 
+  .alpine-ridges {
+    height: clamp(320px, 48vh, 520px);
+  }
+
+  .alpine-sky {
+    background:
+      radial-gradient(ellipse 110% 65% at 50% -8%, #b4ddf5 0%, transparent 55%),
+      radial-gradient(ellipse 55% 35% at 18% 16%, rgba(255, 224, 170, 0.4), transparent 55%),
+      linear-gradient(
+        180deg,
+        #3a8ac0 0%,
+        #549fcb 26%,
+        #74b4d6 48%,
+        #95c4cc 68%,
+        #b0d0c2 100%
+      );
+  }
+
   .mobile-dock {
     display: none;
   }
@@ -942,6 +975,23 @@ a {
 }
 
 @media (max-width: 860px) {
+  .alpine-ridges {
+    height: clamp(220px, 42vh, 380px);
+  }
+
+  .alpine-sky {
+    background:
+      radial-gradient(ellipse 130% 75% at 50% -5%, #a8d4f0 0%, transparent 58%),
+      linear-gradient(
+        180deg,
+        #3f8fc4 0%,
+        #5ba3c9 30%,
+        #7bb8d4 55%,
+        #9bc4c8 75%,
+        #a8c9b8 100%
+      );
+  }
+
   .visual-grid {
     grid-template-columns: 1fr 1fr;
     gap: 8px;

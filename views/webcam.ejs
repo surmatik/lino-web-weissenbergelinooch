@@ -3,22 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#7eb8d8">
+  <meta name="theme-color" content="#5ba3c9">
   <meta name="description" content="Webcam-Archiv Weissenberge – Bilder nach Datum filtern.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919e">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919f">
   <title>Galerie – Weissenberge Webcam</title>
 </head>
 <body>
   <div class="alpine-bg alpine-bg-static" aria-hidden="true">
+    <div class="alpine-sky"></div>
     <div class="alpine-veil"></div>
-    <svg class="alpine-ridges" viewBox="0 0 1440 240" preserveAspectRatio="none" focusable="false">
-      <path d="M0 150 L110 88 L210 128 L330 48 L460 110 L580 32 L710 95 L850 28 L980 105 L1110 42 L1250 118 L1440 58 L1440 240 L0 240 Z" fill="#6a9cc4" opacity="0.55"/>
-      <path d="M0 168 L130 112 L250 148 L390 72 L520 130 L660 58 L800 125 L960 68 L1100 140 L1260 85 L1440 128 L1440 240 L0 240 Z" fill="#3d6f8f" opacity="0.62"/>
-      <path d="M0 190 L150 140 L280 172 L420 108 L560 158 L720 98 L860 155 L1020 112 L1180 168 L1340 125 L1440 158 L1440 240 L0 240 Z" fill="#2f5a4a" opacity="0.7"/>
-      <path d="M0 210 L180 170 L320 198 L470 145 L620 185 L780 150 L940 190 L1100 160 L1280 198 L1440 175 L1440 240 L0 240 Z" fill="#1e3d48" opacity="0.78"/>
+    <svg class="alpine-ridges" viewBox="0 0 1440 420" preserveAspectRatio="none" focusable="false">
+      <defs>
+        <linearGradient id="ridgeFarG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8eb8d4"/>
+          <stop offset="55%" stop-color="#6a9bb8"/>
+          <stop offset="100%" stop-color="#4f7f9a"/>
+        </linearGradient>
+        <linearGradient id="ridgeMidG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5f8f78"/>
+          <stop offset="45%" stop-color="#3d6f5a"/>
+          <stop offset="100%" stop-color="#2a5244"/>
+        </linearGradient>
+        <linearGradient id="ridgeNearG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3d6a58"/>
+          <stop offset="40%" stop-color="#274a42"/>
+          <stop offset="100%" stop-color="#1a3230"/>
+        </linearGradient>
+        <linearGradient id="ridgeBaseG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#243f48"/>
+          <stop offset="100%" stop-color="#142830"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 220 L90 150 L180 195 L290 95 L400 170 L520 55 L640 140 L760 40 L880 130 L1000 70 L1120 155 L1240 85 L1360 160 L1440 100 L1440 420 L0 420 Z" fill="url(#ridgeFarG)"/>
+      <path d="M0 265 L120 195 L240 245 L360 145 L490 220 L620 120 L760 210 L900 135 L1040 230 L1180 160 L1320 240 L1440 185 L1440 420 L0 420 Z" fill="url(#ridgeMidG)" opacity="0.92"/>
+      <path d="M0 310 L140 250 L280 295 L420 210 L560 280 L720 200 L880 285 L1040 225 L1200 300 L1360 250 L1440 275 L1440 420 L0 420 Z" fill="url(#ridgeNearG)"/>
+      <path d="M0 355 L160 310 L320 345 L480 290 L650 335 L820 295 L990 345 L1160 310 L1320 350 L1440 325 L1440 420 L0 420 Z" fill="url(#ridgeBaseG)"/>
     </svg>
   </div>
 
