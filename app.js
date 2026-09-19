@@ -1,69 +1,110 @@
 const express = require('express');
 const axios = require('axios');
 const db = require('./database/db');
+const frames = require('./lib/frames');
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
-const imagesPerPage = 9;
+const imagesPerPage = 24;
 const HEATING_DATA_URL =
   process.env.HEATING_DATA_URL ||
   'https://weissenberge-data.srv-lino-02.surmatik.ch/heating-data/all_data.json';
+const LOCATION = 'Weissenberge, GL';
 
 app.use(express.static('public'));
 app.set('view engine', 'ejs');
 
 function parsePage(value) {
   const page = Number.parseInt(value, 10);
-  if (!Number.isFinite(page) || page < 1) {
-    return 1;
-  }
+  if (!Number.isFinite(page) || page < 1) return 1;
   return page;
 }
 
-app.get('/', async (req, res) => {
+function parseDate(value) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  return value;
+}
+
+async function fetchTemperature() {
   try {
     const response = await axios.get(HEATING_DATA_URL, { timeout: 8000 });
-    const aussentemperatur = response.data?.AUSSENTEMPERATUR ?? '-';
-    res.render('index', {
-      aussentemperatur,
-      cacheBust: Date.now(),
-    });
+    const value = response.data?.AUSSENTEMPERATUR;
+    return value === undefined || value === null ? null : value;
   } catch (error) {
-    console.error('Fehler beim Abrufen der Temperaturdaten:', error.message);
-    res.render('index', {
-      aussentemperatur: '-',
-      cacheBust: Date.now(),
-    });
+    console.error('Temperaturabruf fehlgeschlagen:', error.message);
+    return null;
   }
+}
+
+app.get('/', async (req, res) => {
+  const [temperature, live, strip] = await Promise.all([
+    fetchTemperature(),
+    frames.getLiveMeta(),
+    frames.getRollingFrames(),
+  ]);
+
+  res.render('index', {
+    location: LOCATION,
+    timezone: frames.TIMEZONE,
+    temperature,
+    live,
+    strip,
+    webcamBase: frames.WEBCAM_BASE,
+    cacheBust: Date.now(),
+  });
+});
+
+app.get('/api/status', async (req, res) => {
+  const [temperature, live, strip] = await Promise.all([
+    fetchTemperature(),
+    frames.getLiveMeta(),
+    frames.getRollingFrames(),
+  ]);
+  res.json({
+    location: LOCATION,
+    timezone: frames.TIMEZONE,
+    temperature,
+    live,
+    strip,
+    fetchedAt: new Date().toISOString(),
+  });
 });
 
 app.get('/webcam', async (req, res) => {
   let page = parsePage(req.query.page);
+  const selectedDate = parseDate(req.query.date);
 
   try {
-    const totalImages = await db.getTotalImagesCount();
-    const totalPages = Math.max(1, Math.ceil(totalImages / imagesPerPage));
+    const availableDates = await db.getAvailableDates();
+    const totalImages = await db.getTotalImagesCount(selectedDate);
+    const totalPages = Math.max(1, Math.ceil(totalImages / imagesPerPage) || 1);
 
-    if (page > totalPages) {
-      page = totalPages;
-    }
+    if (page > totalPages) page = totalPages;
 
     const offset = (page - 1) * imagesPerPage;
-    const images = await db.getImagesPerPage(imagesPerPage, offset);
-    const hasPrevPage = page > 1;
-    const hasNextPage = page < totalPages;
+    const images = selectedDate
+      ? await db.getImagesByDate(selectedDate, imagesPerPage, offset)
+      : await db.getImagesPerPage(imagesPerPage, offset);
 
     res.render('webcam', {
-      images,
+      images: images.map((image) => ({
+        filename: image.filename,
+        url: frames.imageUrl(image.filename),
+        timestamp: image.timestamp,
+        label: frames.formatInZurich(new Date(image.timestamp)),
+      })),
       page,
       totalPages,
       totalImages,
       imagesPerPage,
-      prevPage: hasPrevPage ? page - 1 : null,
-      nextPage: hasNextPage ? page + 1 : null,
+      prevPage: page > 1 ? page - 1 : null,
+      nextPage: page < totalPages ? page + 1 : null,
+      selectedDate,
+      availableDates,
+      webcamBase: frames.WEBCAM_BASE,
     });
   } catch (error) {
-    console.error('Fehler beim Abrufen der Webcam-Bilder:', error.message);
+    console.error('Galeriefehler:', error.message);
     res.status(500).render('webcam', {
       images: [],
       page: 1,
@@ -72,7 +113,10 @@ app.get('/webcam', async (req, res) => {
       imagesPerPage,
       prevPage: null,
       nextPage: null,
-      error: 'Die Webcam-Galerie konnte gerade nicht geladen werden.',
+      selectedDate: null,
+      availableDates: [],
+      webcamBase: frames.WEBCAM_BASE,
+      error: 'Die Galerie konnte gerade nicht geladen werden.',
     });
   }
 });

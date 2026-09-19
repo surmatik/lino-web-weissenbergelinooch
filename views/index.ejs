@@ -3,103 +3,145 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Live-Webcam und Aussentemperatur von den Weissenbergen im Kanton Glarus.">
+  <meta name="description" content="Live-Webcam Weissenberge, Glarus – aktuelles Bild, Temperatur und Archiv.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
-  <title>Weissenberge</title>
+  <title>Weissenberge Webcam</title>
 </head>
-<body class="page-home">
-  <%- include('header', { active: 'home' }) %>
+<body>
+  <%- include('header', { active: 'live' }) %>
 
-  <main>
-    <section class="hero" aria-label="Live Webcam">
-      <div class="hero-media">
+  <main class="cam-page">
+    <section class="viewer" aria-label="Live Webcam">
+      <div class="viewer-frame">
         <img
-          src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/webcam.jpg?t=<%= cacheBust %>"
-          alt="Aktuelles Webcam-Bild Weissenberge"
+          id="main-image"
+          src="<%= live.url %>?t=<%= cacheBust %>"
+          alt="Webcam Weissenberge"
           width="1920"
           height="1080"
+          decoding="async"
           fetchpriority="high"
+          data-live-url="<%= live.url %>"
         >
-      </div>
-      <div class="hero-copy">
-        <p class="brand">Weissenberge</p>
-        <h1>Bergpanorama aus dem Glarnerland</h1>
-        <p class="lede">Live-Blick gegenüber den Weissenbergen. Neues Bild alle 15 Minuten.</p>
-        <div class="hero-actions">
-          <a href="/webcam" class="btn btn-primary">Galerie öffnen</a>
-          <a href="#temperatur" class="btn btn-ghost"><%= aussentemperatur %> °C</a>
+        <div class="viewer-stamp" id="viewer-stamp" aria-live="polite">
+          <span id="stamp-date"><%= live.dateLabel %></span>
+          <span id="stamp-time"><%= live.timeLabel %></span>
+          <span class="tz"><%= timezone.replace('_', ' ') %></span>
         </div>
       </div>
+
+      <div class="info-bar" id="info-bar">
+        <span class="info-item"><%= location %></span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="live-badge" title="Live-Bild">
+          <span class="pulse" aria-hidden="true"></span>
+          LIVE
+        </span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="info-item" id="updated-label">
+          <% if (live.minutesAgo === null) { %>
+            Aktualisierung unbekannt
+          <% } else if (live.minutesAgo === 0) { %>
+            soeben aktualisiert
+          <% } else if (live.minutesAgo === 1) { %>
+            vor 1 Min. aktualisiert
+          <% } else { %>
+            vor <%= live.minutesAgo %> Min. aktualisiert
+          <% } %>
+        </span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="info-item" id="temp-reading">
+          <% if (temperature === null) { %>
+            — °C
+          <% } else { %>
+            <%= temperature %> °C
+          <% } %>
+        </span>
+      </div>
     </section>
 
-    <section class="section" id="aktuell">
-      <div class="section-intro">
-        <h2>Letzte Aufnahmen</h2>
-        <p>Die vier neuesten Bilder der Webcam.</p>
+    <section class="filmstrip-section" aria-label="Zeitreihe">
+      <div class="filmstrip-head">
+        <span>Letzte Aufnahmen</span>
+        <span class="filmstrip-meta" id="scrub-label">Live</span>
       </div>
-      <div class="shot-grid">
-        <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/1.jpg" alt="Webcam-Bild vor 15 Minuten" loading="lazy">
-        <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/2.jpg" alt="Webcam-Bild vor 30 Minuten" loading="lazy">
-        <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/3.jpg" alt="Webcam-Bild vor 45 Minuten" loading="lazy">
-        <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/4.jpg" alt="Webcam-Bild vor 60 Minuten" loading="lazy">
-      </div>
-      <p class="section-cta">
-        <a href="/webcam" class="btn btn-primary">Alle Bilder ansehen</a>
-      </p>
-    </section>
-
-    <section class="section section-temp" id="temperatur">
-      <div class="section-intro">
-        <h2>Temperatur</h2>
-        <p>Aussentemperatur Wölflihoschet</p>
-      </div>
-      <p class="temp-value"><span><%= aussentemperatur %></span> °C</p>
-    </section>
-
-    <section class="section" id="wetter">
-      <div class="section-intro">
-        <h2>Wetter</h2>
-        <p>Aktuelle Vorhersage für die Region.</p>
-      </div>
-      <div class="wetter-frame wetter-desktop">
-        <img
-          src="https://www.daswetter.com/wimages/fotof6b00d5cba5c5ef6fb215b14a8e5f0d9.png"
-          alt="Wettervorhersage Weissenberge"
-          loading="lazy"
+      <div class="scrubber">
+        <input
+          type="range"
+          id="scrubber"
+          min="0"
+          max="<%= Math.max(strip.length - 1, 0) %>"
+          value="0"
+          step="1"
+          aria-label="Zeitreihe durchsuchen"
         >
       </div>
-      <div class="wetter-frame wetter-mobile">
-        <img
-          src="https://www.daswetter.com/wimages/foto4608d857614a7b872b18999623f7b643.png"
-          alt="Wettervorhersage Weissenberge"
-          loading="lazy"
-        >
+      <div class="filmstrip" id="filmstrip" tabindex="0">
+        <% strip.forEach((frame, index) => { %>
+          <button
+            type="button"
+            class="thumb<%= index === 0 ? ' is-active' : '' %>"
+            data-index="<%= index %>"
+            data-url="<%= frame.rawUrl || frame.url %>"
+            data-is-live="<%= frame.isLive ? '1' : '0' %>"
+            data-date="<%= frame.dateLabel %>"
+            data-time="<%= frame.timeLabel %>"
+            data-ago="<%= frame.minutesAgo %>"
+            title="<%= frame.dateLabel %> <%= frame.timeLabel %>"
+          >
+            <img src="<%= frame.url %>" alt="" loading="<%= index < 8 ? 'eager' : 'lazy' %>">
+            <span><%= frame.isLive ? 'LIVE' : frame.timeLabel %></span>
+          </button>
+        <% }) %>
       </div>
     </section>
 
-    <section class="section" id="video">
-      <div class="section-intro">
-        <h2>Von oben</h2>
-        <p>Weissenberge aus der Luft.</p>
-      </div>
-      <div class="video-shell">
-        <div class="video-frame">
-          <iframe
-            src="https://www.youtube.com/embed/i_X7h9n5Uks"
-            title="Weissenberge von oben"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
+    <section class="below-grid">
+      <div class="panel" id="temp">
+        <div class="panel-title">Wetter / Temperatur</div>
+        <div class="weather wetter-desktop">
+          <img
+            src="https://www.daswetter.com/wimages/fotof6b00d5cba5c5ef6fb215b14a8e5f0d9.png"
+            alt="Wettervorhersage Weissenberge"
             loading="lazy"
-          ></iframe>
+          >
         </div>
+        <div class="weather wetter-mobile">
+          <img
+            src="https://www.daswetter.com/wimages/foto4608d857614a7b872b18999623f7b643.png"
+            alt="Wettervorhersage Weissenberge"
+            loading="lazy"
+          >
+        </div>
+      </div>
+
+      <div class="panel panel-archive">
+        <div class="panel-title">Archiv / Galerie</div>
+        <p class="panel-text">Tagesarchiv durchsuchen und ältere Aufnahmen öffnen.</p>
+        <form class="date-jump" action="/webcam" method="get">
+          <label for="jump-date">Datum</label>
+          <div class="date-row">
+            <input type="date" id="jump-date" name="date" value="">
+            <button type="submit">Öffnen</button>
+          </div>
+        </form>
+        <a class="text-link" href="/webcam">Zur vollständigen Galerie →</a>
       </div>
     </section>
   </main>
 
   <%- include('footer') %>
-  <script src="/js/site.js" defer></script>
+
+  <script>
+    window.WEISSENBERGE = {
+      refreshMs: 15 * 60 * 1000,
+      timezone: <%- JSON.stringify(timezone) %>,
+      stripCount: <%= strip.length %>
+    };
+  </script>
+  <script src="/js/webcam.js" defer></script>
 </body>
 </html>

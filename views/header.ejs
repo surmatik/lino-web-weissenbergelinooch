@@ -1,11 +1,11 @@
 <header class="site-header">
-  <a class="site-logo" href="/">
-    <img src="/images/logo.png" alt="" width="40" height="40">
+  <a class="brand" href="/">
+    <img src="/images/logo.png" alt="" width="28" height="28">
     <span>Weissenberge</span>
   </a>
-  <nav class="site-nav" aria-label="Hauptnavigation">
-    <a href="/" class="<%= typeof active !== 'undefined' && active === 'home' ? 'is-active' : '' %>">Live</a>
+  <nav class="nav" aria-label="Hauptnavigation">
+    <a href="/" class="<%= typeof active !== 'undefined' && active === 'live' ? 'is-active' : '' %>">Live</a>
     <a href="/webcam" class="<%= typeof active !== 'undefined' && active === 'gallery' ? 'is-active' : '' %>">Galerie</a>
-    <a href="/#temperatur">Temperatur</a>
+    <a href="/#temp">Temperatur</a>
   </nav>
 </header>
