@@ -22,7 +22,7 @@ apt-get install -y --no-install-recommends \
   fswebcam ffmpeg \
   nginx
 
-mkdir -p "$INSTALL_DIR" "$DATA_DIR"/{raw,thumbs,timelapses,logs}
+mkdir -p "$INSTALL_DIR" "$DATA_DIR"/{raw,thumbs,logs}
 rsync -a --delete \
   --exclude '.venv' \
   --exclude '.env' \
@@ -56,7 +56,6 @@ install -m 644 "$INSTALL_DIR/nginx/weissenberge-webcam.conf" \
 systemctl daemon-reload
 systemctl enable --now webcam-capture.timer
 systemctl enable --now webcam-retention.timer
-systemctl enable --now webcam-timelapse.timer
 
 echo
 echo "Installed."

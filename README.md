@@ -59,4 +59,4 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Raspberry Pi webcam capture
 
-The holiday-house camera runs on **lino-home-weissenberge-pi-webcam-01**. Capture, retention, and timelapse live under [`pi-webcam/`](pi-webcam/) (systemd timers, not cron). See [docs/webcam-pi-setup.md](docs/webcam-pi-setup.md) for the 08:00–17:00 window, folder layout, retention policy, and install steps.
+The holiday-house camera runs on **lino-home-weissenberge-pi-webcam-01**. Capture and retention live under [`pi-webcam/`](pi-webcam/) (systemd timers, not cron). See [docs/webcam-pi-setup.md](docs/webcam-pi-setup.md) for the 08:00–17:00 window, folder layout, retention policy, and install steps.

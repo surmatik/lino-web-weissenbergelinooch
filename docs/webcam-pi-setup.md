@@ -12,7 +12,6 @@ This is **capture/storage only** — the Node website in the repo root is separa
 | Capture | **08:00–17:00** Europe/Zurich, every **15 minutes** (last slot **17:00**) |
 | Outside window | No capture, no new thumbnails, no new DB rows. `latest.jpg` keeps pointing at the last good daytime image. |
 | Retention | Daily **03:00** (any time of day is fine) |
-| Timelapse | Daily **17:05** (after the last capture) |
 
 Night captures are intentionally disabled — the scene has no usable lighting.
 
@@ -26,10 +25,8 @@ Default data root: `/var/lib/webcam` (`WEBCAM_DATA_DIR`).
   webcam.jpg          → same target (legacy URL for the website)
   raw/YYYY/MM/DD/HHMMSS.jpg
   thumbs/YYYY/MM/DD/HHMMSS.jpg
-  timelapses/YYYY/MM/DD.mp4
   logs/capture.log
   logs/retention.log
-  logs/timelapse.log
 ```
 
 DB table `webcam1` stores `filename` like `raw/2026/09/19/120000.jpg` plus `timestamp`.
@@ -42,7 +39,7 @@ DB table `webcam1` stores `filename` like `raw/2026/09/19/120000.jpg` plus `time
 | **48h – 30 days** | **1 image per hour** |
 | Older than **30 days** | **1 image per day** (closest to 12:00), kept permanently |
 
-When a raw file is deleted, the matching thumbnail and `webcam1` row are deleted too. Timelapse videos are **never** deleted by retention.
+When a raw file is deleted, the matching thumbnail and `webcam1` row are deleted too.
 
 ## Capture settings
 
@@ -78,7 +75,6 @@ sudo usermod -aG video scrawl-minimal-storm
 |------|----------|
 | `webcam-capture.timer` | `08..16:00/15` + `17:00` |
 | `webcam-retention.timer` | `03:00` daily |
-| `webcam-timelapse.timer` | `17:05` daily |
 
 ```bash
 systemctl list-timers 'webcam-*'
@@ -97,11 +93,11 @@ Include the snippet and reload:
 include /etc/nginx/snippets/weissenberge-webcam.conf;
 ```
 
-Access logging is **off** for webcam image paths to reduce SD wear. Serves `latest.jpg` / `webcam.jpg`, `raw/`, `thumbs/`, and `timelapses/`.
+Access logging is **off** for webcam image paths to reduce SD wear. Serves `latest.jpg` / `webcam.jpg`, `raw/`, and `thumbs/`.
 
 ## Environment variables
 
-See [`.env.example`](.env.example). Required:
+See [`.env.example`](../pi-webcam/.env.example). Required:
 
 | Variable | Purpose |
 |----------|---------|

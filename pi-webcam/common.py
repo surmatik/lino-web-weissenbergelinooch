@@ -28,7 +28,6 @@ CAPTURE_END = time(17, 0)  # inclusive: 17:00 is the last slot
 DATA_DIR = Path(os.getenv("WEBCAM_DATA_DIR", "/var/lib/webcam")).expanduser()
 RAW_DIR = DATA_DIR / "raw"
 THUMBS_DIR = DATA_DIR / "thumbs"
-TIMELAPSES_DIR = DATA_DIR / "timelapses"
 LOG_DIR = DATA_DIR / "logs"
 LATEST_NAME = "latest.jpg"
 WEBCAM_COMPAT_NAME = "webcam.jpg"  # alias for existing website clients
@@ -83,7 +82,7 @@ def in_capture_window(moment: datetime | None = None) -> bool:
 
 
 def ensure_layout() -> None:
-    for path in (RAW_DIR, THUMBS_DIR, TIMELAPSES_DIR, LOG_DIR):
+    for path in (RAW_DIR, THUMBS_DIR, LOG_DIR):
         path.mkdir(parents=True, exist_ok=True)
 
 
