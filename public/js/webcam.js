@@ -1,5 +1,6 @@
 (() => {
   const mainImage = document.getElementById('main-image');
+  const bgImage = document.getElementById('bg-image');
   const scrubber = document.getElementById('scrubber');
   const filmstrip = document.getElementById('filmstrip');
   const scrubLabel = document.getElementById('scrub-label');
@@ -18,7 +19,7 @@
   function updateScrubFill(index) {
     if (!scrubber || thumbs.length <= 1) return;
     const pct = (index / (thumbs.length - 1)) * 100;
-    scrubber.style.background = `linear-gradient(90deg, var(--accent) 0%, rgba(200, 245, 66, 0.35) ${pct}%, rgba(255, 255, 255, 0.1) ${pct}%)`;
+    scrubber.style.background = `linear-gradient(90deg, var(--pine) 0%, rgba(47, 93, 74, 0.45) ${pct}%, rgba(29, 42, 48, 0.12) ${pct}%)`;
   }
 
   function setActive(index, { scroll = true } = {}) {
@@ -33,7 +34,9 @@
 
     const url = thumb.dataset.url;
     const bust = liveMode ? Date.now() : '';
-    mainImage.src = bust ? `${url}?t=${bust}` : url;
+    const nextSrc = bust ? `${url}?t=${bust}` : url;
+    mainImage.src = nextSrc;
+    if (bgImage && liveMode) bgImage.src = nextSrc;
 
     if (stampDate) stampDate.textContent = thumb.dataset.date || '—';
     if (stampTime) stampTime.textContent = thumb.dataset.time || '—';
@@ -98,7 +101,9 @@
 
       if (liveMode) {
         const liveUrl = (data.live && data.live.url) || mainImage.dataset.liveUrl;
-        mainImage.src = `${liveUrl}?t=${Date.now()}`;
+        const nextSrc = `${liveUrl}?t=${Date.now()}`;
+        mainImage.src = nextSrc;
+        if (bgImage) bgImage.src = nextSrc;
         if (stampDate) stampDate.textContent = data.live?.dateLabel || stampDate.textContent;
         if (stampTime) stampTime.textContent = data.live?.timeLabel || stampTime.textContent;
         if (scrubLabel) scrubLabel.textContent = 'Live';

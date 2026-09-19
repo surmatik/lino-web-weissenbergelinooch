@@ -3,15 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0c0e13">
+  <meta name="theme-color" content="#d7e0e4">
   <meta name="description" content="Live-Webcam Weissenberge, Glarus – aktuelles Bild, Temperatur und Archiv.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
   <title>Weissenberge Webcam</title>
 </head>
 <body>
+  <div class="alpine-bg" aria-hidden="true">
+    <img
+      id="bg-image"
+      class="alpine-bg-photo"
+      src="<%= live.url %>?t=<%= cacheBust %>"
+      alt=""
+    >
+    <div class="alpine-veil"></div>
+    <svg class="alpine-ridges" viewBox="0 0 1440 220" preserveAspectRatio="none" focusable="false">
+      <path d="M0 160 L120 95 L220 140 L340 60 L470 125 L580 45 L720 110 L860 35 L980 120 L1120 55 L1260 130 L1440 70 L1440 220 L0 220 Z" fill="rgba(28,42,48,0.45)"/>
+      <path d="M0 180 L160 120 L280 165 L420 95 L560 150 L700 85 L840 145 L1000 90 L1160 155 L1320 100 L1440 150 L1440 220 L0 220 Z" fill="rgba(20,34,40,0.55)"/>
+    </svg>
+  </div>
+
   <%- include('header', { active: 'live' }) %>
 
   <main class="app-shell">
