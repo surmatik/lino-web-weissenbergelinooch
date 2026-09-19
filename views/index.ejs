@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919b">
   <title>Weissenberge Webcam</title>
 </head>
 <body>
@@ -46,7 +46,7 @@
           LIVE
         </div>
         <div class="hero-stamp" id="viewer-stamp" aria-live="polite">
-          <span class="stamp-time" id="stamp-time"><%= live.timeLabel %></span>
+          <span class="stamp-time" id="stamp-time"><%= live.timeLabel.replace(/^(\d{1,2}:\d{2})(?::\d{2})?$/, (_, hm) => hm) %></span>
           <span class="stamp-meta">
             <span id="stamp-date"><%= live.dateLabel %></span>
           </span>
@@ -151,6 +151,6 @@
       stripCount: <%= strip.length %>
     };
   </script>
-  <script src="/js/webcam.js" defer></script>
+  <script src="/js/webcam.js?v=20260919b" defer></script>
 </body>
 </html>
