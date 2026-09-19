@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919ac">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919ad">
   <title>Wetter – Weissenberge Webcam</title>
 </head>
 <body class="page-weather">
@@ -133,11 +133,11 @@
           chartLine = smooth(chartPoints);
           const baseY = (padT + plotH).toFixed(1);
           chartArea = `${chartLine} L ${chartPoints[chartPoints.length - 1].x.toFixed(1)} ${baseY} L ${chartPoints[0].x.toFixed(1)} ${baseY} Z`;
-          const yMid = (yMin + yMax) / 2;
+          const yMid = (chartMin + chartMax) / 2;
           chartYTicks = [
-            { y: yAt(yMax), label: Math.round(yMax) + '°' },
+            { y: yAt(chartMax), label: Math.round(chartMax) + '°' },
             { y: yAt(yMid), label: Math.round(yMid) + '°' },
-            { y: yAt(yMin), label: Math.round(yMin) + '°' },
+            { y: yAt(chartMin), label: Math.round(chartMin) + '°' },
           ];
           const xStep = n > 18 ? 6 : n > 12 ? 4 : 3;
           chartXTicks = chartPoints

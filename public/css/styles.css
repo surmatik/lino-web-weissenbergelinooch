@@ -929,6 +929,10 @@ a {
   padding: 14px 16px 16px;
 }
 
+.wx-panel-chart {
+  background: linear-gradient(180deg, rgba(230, 244, 255, 0.98), rgba(252, 250, 246, 0.94));
+}
+
 .wx-panel-hourly {
   /* Let the hourly strip shrink inside the flex column so overflow-x can scroll */
   min-width: 0;
@@ -949,6 +953,77 @@ a {
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--ink);
+}
+
+.wx-panel-chart .wx-panel-title {
+  margin-bottom: 4px;
+}
+
+.wx-chart-sub {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.wx-chart-wrap {
+  margin: 0 -4px;
+  min-width: 0;
+}
+
+.wx-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  overflow: visible;
+}
+
+.wx-chart-grid {
+  stroke: rgba(61, 111, 143, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.wx-chart-ylabel,
+.wx-chart-xlabel {
+  fill: var(--muted);
+  font-family: var(--font);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.wx-chart-xlabel {
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-chart-area {
+  stroke: none;
+}
+
+.wx-chart-line {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wx-chart-now-ring {
+  fill: rgba(255, 122, 69, 0.18);
+  stroke: none;
+}
+
+.wx-chart-now {
+  fill: var(--orange);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.wx-chart-now-label {
+  fill: var(--ink);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .wx-hourly {
@@ -1343,6 +1418,15 @@ a {
 
   .wx-temp {
     font-size: 5.5rem;
+  }
+
+  .wx-chart {
+    max-height: 240px;
+  }
+
+  .wx-chart-ylabel,
+  .wx-chart-xlabel {
+    font-size: 10px;
   }
 
   .wx-hourly {
