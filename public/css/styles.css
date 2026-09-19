@@ -337,23 +337,23 @@ a {
 }
 
 .visual-card-temp {
-  background: linear-gradient(145deg, #8b5a3c 0%, #a56b45 45%, #c4875a 100%);
+  background: linear-gradient(135deg, #ff8a3d 0%, #ff5a2a 55%, #e93d28 100%);
 }
 
 .visual-card-temp .visual-blob {
   right: -30px;
   top: -20px;
-  background: #f0d2a8;
+  background: #ffc28a;
 }
 
 .visual-card-weather {
-  background: linear-gradient(145deg, #3d6f82 0%, #4f879b 50%, #6ea3b4 100%);
+  background: linear-gradient(135deg, #5b4dff 0%, #4f7dff 50%, #4eb6ff 100%);
 }
 
 .visual-card-weather .visual-blob {
   right: -24px;
   bottom: -28px;
-  background: #d7eef5;
+  background: #b8f3ff;
 }
 
 .visual-card .metric-label {
@@ -904,20 +904,25 @@ a {
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 860px) {
   .visual-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .visual-card {
-    min-height: 150px;
-    padding: 14px;
+    min-height: 188px;
+    padding: 22px;
+  }
+
+  .visual-card .metric-value {
+    font-size: clamp(2.6rem, 12vw, 3.4rem);
   }
 }
 
-@media (max-width: 380px) {
-  .visual-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 520px) {
+  .visual-card {
+    min-height: 176px;
   }
 }
 

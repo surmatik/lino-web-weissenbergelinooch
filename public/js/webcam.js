@@ -16,6 +16,12 @@
   let activeIndex = 0;
   let liveMode = true;
 
+  function withoutSeconds(value) {
+    if (!value || value === '—') return value || '—';
+    const match = String(value).match(/^(\d{1,2}:\d{2})/);
+    return match ? match[1] : value;
+  }
+
   function updateScrubFill(index) {
     if (!scrubber || thumbs.length <= 1) return;
     const pct = (index / (thumbs.length - 1)) * 100;
@@ -39,11 +45,11 @@
     if (bgImage && liveMode) bgImage.src = nextSrc;
 
     if (stampDate) stampDate.textContent = thumb.dataset.date || '—';
-    if (stampTime) stampTime.textContent = thumb.dataset.time || '—';
+    if (stampTime) stampTime.textContent = withoutSeconds(thumb.dataset.time || '—');
     if (scrubLabel) {
       scrubLabel.textContent = liveMode
         ? 'Live'
-        : `${thumb.dataset.date || ''} ${thumb.dataset.time || ''}`.trim();
+        : `${thumb.dataset.date || ''} ${withoutSeconds(thumb.dataset.time || '')}`.trim();
     }
     if (scrubber) scrubber.value = String(index);
     updateScrubFill(index);
@@ -91,7 +97,7 @@
       const liveThumb = thumbs.find((thumb) => thumb.dataset.isLive === '1');
       if (liveThumb && data.live) {
         liveThumb.dataset.date = data.live.dateLabel || '—';
-        liveThumb.dataset.time = data.live.timeLabel || '—';
+        liveThumb.dataset.time = withoutSeconds(data.live.timeLabel || '—');
         liveThumb.dataset.ago =
           data.live.minutesAgo === null || data.live.minutesAgo === undefined
             ? ''
@@ -105,7 +111,7 @@
         mainImage.src = nextSrc;
         if (bgImage) bgImage.src = nextSrc;
         if (stampDate) stampDate.textContent = data.live?.dateLabel || stampDate.textContent;
-        if (stampTime) stampTime.textContent = data.live?.timeLabel || stampTime.textContent;
+        if (stampTime) stampTime.textContent = withoutSeconds(data.live?.timeLabel || stampTime.textContent);
         if (scrubLabel) scrubLabel.textContent = 'Live';
       }
     } catch (_) {

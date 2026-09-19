@@ -54,41 +54,9 @@
       </div>
     </section>
 
-    <section class="visual-grid" id="info-bar" aria-label="Highlights">
-      <article class="visual-card visual-card-temp">
-        <div class="visual-blob" aria-hidden="true"></div>
-        <span class="metric-label">Temperatur</span>
-        <p class="metric-value" id="temp-reading">
-          <% if (temperature === null) { %>
-            —<span class="temp-unit">°C</span>
-          <% } else { %>
-            <%= temperature %><span class="temp-unit">°C</span>
-          <% } %>
-        </p>
-        <p class="visual-sub">Wölflihoschet</p>
-      </article>
-
-      <% const today = forecast && forecast.length ? forecast[0] : null; %>
-      <article class="visual-card visual-card-weather" id="temp">
-        <div class="visual-blob" aria-hidden="true"></div>
-        <span class="metric-label">Heute</span>
-        <% if (today) { %>
-          <p class="metric-value metric-value-md"><%= today.high %>°</p>
-          <p class="visual-sub"><%= today.label %> · min <%= today.low %>°</p>
-          <span class="forecast-icon" data-icon="<%= today.icon %>" aria-hidden="true"></span>
-        <% } else { %>
-          <p class="metric-value metric-value-md">—</p>
-          <p class="visual-sub">Wetter lädt…</p>
-        <% } %>
-      </article>
-    </section>
-
-    <section class="card" aria-label="Zeitreihe">
+    <section class="card" aria-label="Letzte Aufnahmen">
       <div class="card-head">
-        <div>
-          <span class="section-label">Timeline</span>
-          <h2 class="card-title">Letzte Aufnahmen</h2>
-        </div>
+        <h2 class="card-title">Letzte Aufnahmen</h2>
         <span class="pill" id="scrub-label">Live</span>
       </div>
       <div class="scrubber">
@@ -120,6 +88,35 @@
           </button>
         <% }) %>
       </div>
+    </section>
+
+    <section class="visual-grid" id="info-bar" aria-label="Highlights">
+      <article class="visual-card visual-card-temp">
+        <div class="visual-blob" aria-hidden="true"></div>
+        <span class="metric-label">Temperatur</span>
+        <p class="metric-value" id="temp-reading">
+          <% if (temperature === null) { %>
+            —<span class="temp-unit">°C</span>
+          <% } else { %>
+            <%= temperature %><span class="temp-unit">°C</span>
+          <% } %>
+        </p>
+        <p class="visual-sub">Wölflihoschet</p>
+      </article>
+
+      <% const today = forecast && forecast.length ? forecast[0] : null; %>
+      <article class="visual-card visual-card-weather" id="temp">
+        <div class="visual-blob" aria-hidden="true"></div>
+        <span class="metric-label">Heute</span>
+        <% if (today) { %>
+          <p class="metric-value metric-value-md"><%= today.high %>°</p>
+          <p class="visual-sub"><%= today.label %> · min <%= today.low %>°</p>
+          <span class="forecast-icon" data-icon="<%= today.icon %>" aria-hidden="true"></span>
+        <% } else { %>
+          <p class="metric-value metric-value-md">—</p>
+          <p class="visual-sub">Wetter lädt…</p>
+        <% } %>
+      </article>
     </section>
 
     <section class="card card-forecast">
