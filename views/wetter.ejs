@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919an">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919ao">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32">
@@ -105,36 +105,30 @@
         <section class="wx-panel wx-panel-daily" aria-label="7-Tage-Vorhersage">
           <h2 class="wx-panel-title">7 Tage</h2>
           <%
-            const hourFromTime = (h) => {
-              const match = String(h.time || '').match(/(\d{1,2})/);
-              return match ? match[1].padStart(2, '0') : '';
-            };
-            const preferredSparkHours = ['00', '03', '06', '09', '12', '15', '18', '21'];
-            let sharedSparkTimes = [];
-            for (const refDay of days) {
-              const refTemps = (refDay.hourlyTemps || []).filter(
+            const preferredSparkHours = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24];
+            const hasSparkData = days.some((d) => {
+              const temps = (d.hourlyTemps || []).filter(
                 (h) => h.temperature !== null && Number.isFinite(Number(h.temperature))
               );
-              if (refTemps.length < 2) continue;
-              const hourLabels = refTemps.map(hourFromTime).filter(Boolean);
-              const present = new Set(hourLabels);
-              sharedSparkTimes = preferredSparkHours.filter((hh) => present.has(hh));
-              if (sharedSparkTimes.length < 6) {
-                const lastIdx = refTemps.length - 1;
-                const tickCount = Math.min(8, Math.max(6, Math.round(refTemps.length / 3)));
-                sharedSparkTimes = [];
-                for (let t = 0; t < tickCount; t += 1) {
-                  const idx = Math.round((t / (tickCount - 1)) * lastIdx);
-                  const label = hourFromTime(refTemps[idx]);
-                  if (label && sharedSparkTimes[sharedSparkTimes.length - 1] !== label) {
-                    sharedSparkTimes.push(label);
-                  }
-                }
-              }
-              break;
-            }
+              return temps.length >= 2;
+            });
+            const sharedSparkTimes = hasSparkData ? preferredSparkHours.map(String) : [];
+            const sparkAxisTickCount = Math.max(sharedSparkTimes.length - 1, 1);
+            const renderSparkAxis = (placement) => {
+              if (!sharedSparkTimes.length) return '';
+              let html = `<div class="wx-daily-spark-axis wx-daily-spark-axis--${placement}" aria-hidden="true">`;
+              html += '<span class="wx-daily-spark-axis-spacer"></span>'.repeat(4);
+              html += '<span class="wx-day-spark-times">';
+              sharedSparkTimes.forEach((label, i) => {
+                const pct = (i / sparkAxisTickCount) * 100;
+                html += `<span style="left:${pct}%">${label}</span>`;
+              });
+              html += '</span><span class="wx-daily-spark-axis-spacer"></span></div>';
+              return html;
+            };
           %>
           <div class="wx-daily" role="list">
+            <%- renderSparkAxis('top') %>
             <% days.forEach((day, dayIndex) => { %>
               <% const dayLabel = day.isToday ? 'Heute' : day.weekday; %>
               <%
@@ -150,7 +144,7 @@
                   const span = Math.max(tMax - tMin, 1);
                   const sw = 120;
                   const sh = 62;
-                  const padX = 2;
+                  const padX = 0;
                   const padY = 4;
                   const pts = sparkTemps.map((h, i) => {
                     const x = padX + (i / (sparkTemps.length - 1)) * (sw - 2 * padX);
@@ -207,20 +201,7 @@
                 <span class="wx-day-high"><span class="wx-day-temp-label">max</span> <%= day.high %>°</span>
               </div>
             <% }) %>
-            <% if (sharedSparkTimes.length) { %>
-              <div class="wx-daily-spark-axis" aria-hidden="true">
-                <span class="wx-daily-spark-axis-spacer"></span>
-                <span class="wx-daily-spark-axis-spacer"></span>
-                <span class="wx-daily-spark-axis-spacer"></span>
-                <span class="wx-daily-spark-axis-spacer"></span>
-                <span class="wx-day-spark-times">
-                  <% sharedSparkTimes.forEach((label) => { %>
-                    <span><%= label %></span>
-                  <% }) %>
-                </span>
-                <span class="wx-daily-spark-axis-spacer"></span>
-              </div>
-            <% } %>
+            <%- renderSparkAxis('bottom') %>
           </div>
         </section>
       <% } %>

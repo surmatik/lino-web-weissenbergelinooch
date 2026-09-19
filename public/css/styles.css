@@ -1047,7 +1047,7 @@ a {
 
 .wx-day {
   display: grid;
-  grid-template-columns: 52px 26px 40px auto minmax(0, 1fr) auto;
+  grid-template-columns: 52px 26px 40px 3.75rem minmax(0, 1fr) 3.75rem;
   align-items: center;
   gap: 8px;
   min-height: 52px;
@@ -1056,7 +1056,8 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.wx-day:first-child {
+.wx-day:first-child,
+.wx-daily-spark-axis--top + .wx-day {
   border-top: 0;
   padding-top: 0;
 }
@@ -1128,22 +1129,50 @@ a {
 
 .wx-daily-spark-axis {
   display: grid;
-  grid-template-columns: 52px 26px 40px auto minmax(0, 1fr) auto;
+  grid-template-columns: 52px 26px 40px 3.75rem minmax(0, 1fr) 3.75rem;
   align-items: start;
   gap: 8px;
-  padding: 2px 0 0;
+}
+
+.wx-daily-spark-axis--top {
+  padding: 0 0 4px;
+}
+
+.wx-daily-spark-axis--bottom {
+  padding: 4px 0 0;
+  border-top: 1px solid rgba(31, 48, 56, 0.08);
 }
 
 .wx-day-spark-times {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  display: block;
+  height: 1.15em;
   font-size: 10px;
   line-height: 1.1;
   font-weight: 600;
   color: rgba(31, 48, 56, 0.55);
   letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
   min-width: 0;
   width: 100%;
+}
+
+.wx-day-spark-times > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.wx-day-spark-times > span:first-child {
+  left: 0 !important;
+  transform: none;
+}
+
+.wx-day-spark-times > span:last-child {
+  left: auto !important;
+  right: 0;
+  transform: none;
 }
 
 .wx-day-spark-line {
@@ -1404,13 +1433,13 @@ a {
   }
 
   .wx-day {
-    grid-template-columns: 64px 28px 44px auto minmax(0, 1fr) auto;
+    grid-template-columns: 64px 28px 44px 4.25rem minmax(0, 1fr) 4.25rem;
     gap: 10px;
     min-height: 56px;
   }
 
   .wx-daily-spark-axis {
-    grid-template-columns: 64px 28px 44px auto minmax(0, 1fr) auto;
+    grid-template-columns: 64px 28px 44px 4.25rem minmax(0, 1fr) 4.25rem;
     gap: 10px;
   }
 
