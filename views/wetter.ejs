@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919o">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919q">
   <title>Wetter – Weissenberge Webcam</title>
 </head>
 <body class="page-weather">
@@ -98,17 +98,45 @@
       <% } %>
 
       <% if (days && days.length) { %>
+        <%
+          const weekMin = Math.min(...days.map((d) => d.low));
+          const weekMax = Math.max(...days.map((d) => d.high));
+          const weekSpan = Math.max(weekMax - weekMin, 1);
+          const currentTemp = current && current.temperature !== null && current.temperature !== undefined
+            ? Number(current.temperature)
+            : null;
+        %>
         <section class="wx-panel wx-panel-daily" aria-label="7-Tage-Vorhersage">
           <h2 class="wx-panel-title">7 Tage</h2>
           <div class="wx-daily" role="list">
             <% days.forEach((day) => { %>
+              <%
+                const barLeft = ((day.low - weekMin) / weekSpan) * 100;
+                const barWidth = ((day.high - day.low) / weekSpan) * 100;
+                const showNow = Boolean(
+                  day.isToday
+                  && currentTemp !== null
+                  && !Number.isNaN(currentTemp)
+                  && currentTemp >= weekMin
+                  && currentTemp <= weekMax
+                );
+                const nowLeft = showNow ? ((currentTemp - weekMin) / weekSpan) * 100 : null;
+              %>
               <div class="wx-day<%= day.isToday ? ' is-today' : '' %>" role="listitem">
                 <span class="wx-day-name"><%= day.isToday ? 'Heute' : day.weekday %></span>
                 <span class="forecast-icon wx-day-icon" data-icon="<%= day.icon %>" aria-hidden="true"></span>
                 <span class="wx-day-rain"><%= day.precipProb === null || day.precipProb === 0 ? '' : day.precipProb + '%' %></span>
                 <span class="wx-day-temps">
                   <span class="wx-day-low"><span class="wx-mm-label">Min</span> <%= day.low %>°</span>
-                  <span class="wx-day-bar" aria-hidden="true"></span>
+                  <span class="wx-day-track" aria-hidden="true">
+                    <span
+                      class="wx-day-bar"
+                      style="--wx-bar-left: <%= barLeft.toFixed(2) %>%; --wx-bar-width: <%= Math.max(barWidth, 0).toFixed(2) %>%;"
+                    ></span>
+                    <% if (showNow) { %>
+                      <span class="wx-day-now" style="--wx-now-left: <%= nowLeft.toFixed(2) %>%;"></span>
+                    <% } %>
+                  </span>
                   <span class="wx-day-high"><span class="wx-mm-label">Max</span> <%= day.high %>°</span>
                 </span>
               </div>
