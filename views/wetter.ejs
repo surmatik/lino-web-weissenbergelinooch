@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919af">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919ag">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32">
@@ -101,11 +101,11 @@
           const yMin = chartMin - yPad;
           const yMax = chartMax + yPad;
           const vbW = 360;
-          const vbH = 168;
-          const padL = 34;
-          const padR = 10;
-          const padT = 14;
-          const padB = 26;
+          const vbH = 132;
+          const padL = 30;
+          const padR = 8;
+          const padT = 12;
+          const padB = 22;
           const plotW = vbW - padL - padR;
           const plotH = vbH - padT - padB;
           const n = chartHours.length;
@@ -152,43 +152,6 @@
         }
       %>
 
-      <% if (chartReady) { %>
-        <section class="wx-panel wx-panel-chart" aria-label="Temperaturverlauf">
-          <h2 class="wx-panel-title">Temperatur</h2>
-          <p class="wx-chart-sub">Nächste <%= chartHours.length %> Stunden · <%= Math.round(chartMin) %>° – <%= Math.round(chartMax) %>°C</p>
-          <div class="wx-chart-wrap">
-            <svg class="wx-chart" viewBox="0 0 360 168" role="img" aria-label="Temperaturverlauf der nächsten <%= chartHours.length %> Stunden, von <%= Math.round(chartMin) %> bis <%= Math.round(chartMax) %> Grad">
-              <defs>
-                <linearGradient id="wxTempFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#4eb6ff" stop-opacity="0.38"/>
-                  <stop offset="55%" stop-color="#4eb6ff" stop-opacity="0.12"/>
-                  <stop offset="100%" stop-color="#ff7a45" stop-opacity="0.04"/>
-                </linearGradient>
-                <linearGradient id="wxTempStroke" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#3d8fc4"/>
-                  <stop offset="55%" stop-color="#4eb6ff"/>
-                  <stop offset="100%" stop-color="#ff7a45"/>
-                </linearGradient>
-              </defs>
-              <% chartYTicks.forEach((tick) => { %>
-                <line class="wx-chart-grid" x1="34" y1="<%= tick.y.toFixed(1) %>" x2="350" y2="<%= tick.y.toFixed(1) %>" />
-                <text class="wx-chart-ylabel" x="30" y="<%= (tick.y + 3.5).toFixed(1) %>" text-anchor="end"><%= tick.label %></text>
-              <% }) %>
-              <path class="wx-chart-area" d="<%= chartArea %>" fill="url(#wxTempFill)" />
-              <path class="wx-chart-line" d="<%= chartLine %>" fill="none" stroke="url(#wxTempStroke)" />
-              <% if (chartNow) { %>
-                <circle class="wx-chart-now-ring" cx="<%= chartNow.x.toFixed(1) %>" cy="<%= chartNow.y.toFixed(1) %>" r="7" />
-                <circle class="wx-chart-now" cx="<%= chartNow.x.toFixed(1) %>" cy="<%= chartNow.y.toFixed(1) %>" r="4" />
-                <text class="wx-chart-now-label" x="<%= chartNow.x.toFixed(1) %>" y="<%= (chartNow.y - 12).toFixed(1) %>" text-anchor="<%= chartNow.x < 70 ? 'start' : 'middle' %>"><%= Math.round(chartNow.temp) %>°</text>
-              <% } %>
-              <% chartXTicks.forEach((tick) => { %>
-                <text class="wx-chart-xlabel" x="<%= tick.x.toFixed(1) %>" y="162" text-anchor="<%= tick.i === 0 ? 'start' : (tick.i === chartPoints.length - 1 ? 'end' : 'middle') %>"><%= tick.label %></text>
-              <% }) %>
-            </svg>
-          </div>
-        </section>
-      <% } %>
-
       <% if (hours && hours.length) { %>
         <section class="wx-panel wx-panel-hourly" aria-label="Stündlich">
           <h2 class="wx-panel-title">Stündlich</h2>
@@ -231,6 +194,39 @@
               </div>
             <% }) %>
           </div>
+          <% if (chartReady) { %>
+            <p class="wx-chart-sub">Temperatur · <%= chartHours.length %> Std</p>
+            <div class="wx-chart-wrap">
+              <svg class="wx-chart" viewBox="0 0 360 132" role="img" aria-label="Temperaturverlauf der nächsten <%= chartHours.length %> Stunden, von <%= Math.round(chartMin) %> bis <%= Math.round(chartMax) %> Grad">
+                <defs>
+                  <linearGradient id="wxTempFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4eb6ff" stop-opacity="0.38"/>
+                    <stop offset="55%" stop-color="#4eb6ff" stop-opacity="0.12"/>
+                    <stop offset="100%" stop-color="#ff7a45" stop-opacity="0.04"/>
+                  </linearGradient>
+                  <linearGradient id="wxTempStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#3d8fc4"/>
+                    <stop offset="55%" stop-color="#4eb6ff"/>
+                    <stop offset="100%" stop-color="#ff7a45"/>
+                  </linearGradient>
+                </defs>
+                <% chartYTicks.forEach((tick) => { %>
+                  <line class="wx-chart-grid" x1="30" y1="<%= tick.y.toFixed(1) %>" x2="352" y2="<%= tick.y.toFixed(1) %>" />
+                  <text class="wx-chart-ylabel" x="26" y="<%= (tick.y + 3).toFixed(1) %>" text-anchor="end"><%= tick.label %></text>
+                <% }) %>
+                <path class="wx-chart-area" d="<%= chartArea %>" fill="url(#wxTempFill)" />
+                <path class="wx-chart-line" d="<%= chartLine %>" fill="none" stroke="url(#wxTempStroke)" />
+                <% if (chartNow) { %>
+                  <circle class="wx-chart-now-ring" cx="<%= chartNow.x.toFixed(1) %>" cy="<%= chartNow.y.toFixed(1) %>" r="6" />
+                  <circle class="wx-chart-now" cx="<%= chartNow.x.toFixed(1) %>" cy="<%= chartNow.y.toFixed(1) %>" r="3.5" />
+                  <text class="wx-chart-now-label" x="<%= chartNow.x.toFixed(1) %>" y="<%= (chartNow.y - 10).toFixed(1) %>" text-anchor="<%= chartNow.x < 70 ? 'start' : 'middle' %>"><%= Math.round(chartNow.temp) %>°</text>
+                <% } %>
+                <% chartXTicks.forEach((tick) => { %>
+                  <text class="wx-chart-xlabel" x="<%= tick.x.toFixed(1) %>" y="126" text-anchor="<%= tick.i === 0 ? 'start' : (tick.i === chartPoints.length - 1 ? 'end' : 'middle') %>"><%= tick.label %></text>
+                <% }) %>
+              </svg>
+            </div>
+          <% } %>
         </section>
       <% } %>
 
