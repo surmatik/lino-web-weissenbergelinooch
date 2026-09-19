@@ -797,21 +797,18 @@ a {
 
 .wx-hero {
   text-align: center;
-  padding: 22px 18px 20px;
-  color: #fff;
-  border-radius: var(--radius);
-  background:
-    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(255, 210, 140, 0.55), transparent 55%),
-    linear-gradient(145deg, #3d8fd4 0%, #5b6dff 48%, #7a4dff 100%);
-  box-shadow: var(--shadow);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 18px 12px 8px;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .wx-place {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 600;
-  opacity: 0.92;
+  color: var(--muted);
 }
 
 .wx-temp-label {
@@ -820,7 +817,7 @@ a {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  opacity: 0.85;
+  color: var(--muted);
 }
 
 .wx-temp {
@@ -852,10 +849,12 @@ a {
   margin-top: 14px;
   padding: 8px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(252, 250, 246, 0.55);
+  border: 1px solid rgba(31, 48, 56, 0.1);
   font-size: 0.95rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .wx-mm-label {
@@ -866,20 +865,20 @@ a {
   opacity: 0.8;
 }
 
-.wx-min .wx-mm-label { color: #d7ecff; }
-.wx-max .wx-mm-label { color: #ffe0c2; }
+.wx-min .wx-mm-label { color: var(--slate); }
+.wx-max .wx-mm-label { color: var(--orange); }
 
 .wx-feels {
   margin: 12px 0 0;
   font-size: 0.95rem;
   font-weight: 600;
-  opacity: 0.92;
+  color: var(--muted);
 }
 
 .wx-station {
   margin: 8px 0 0;
   font-size: 13px;
-  opacity: 0.75;
+  color: var(--muted-2);
 }
 
 .wx-panel {
