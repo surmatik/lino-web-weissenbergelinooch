@@ -18,7 +18,7 @@
   function updateScrubFill(index) {
     if (!scrubber || thumbs.length <= 1) return;
     const pct = (index / (thumbs.length - 1)) * 100;
-    scrubber.style.background = `linear-gradient(90deg, #111 0%, #111 ${pct}%, #e6e8ee ${pct}%)`;
+    scrubber.style.background = `linear-gradient(90deg, var(--accent) 0%, rgba(200, 245, 66, 0.35) ${pct}%, rgba(255, 255, 255, 0.1) ${pct}%)`;
   }
 
   function setActive(index, { scroll = true } = {}) {
