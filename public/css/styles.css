@@ -1123,7 +1123,7 @@ a {
 .wx-day-spark {
   display: block;
   width: 100%;
-  height: 28px;
+  height: 40px;
   overflow: visible;
 }
 
@@ -1151,7 +1151,7 @@ a {
 .wx-day-spark-placeholder {
   min-width: 0;
   width: 100%;
-  height: 40px;
+  height: 54px;
 }
 
 .wx-facts {
@@ -1401,7 +1401,7 @@ a {
   }
 
   .wx-day-spark {
-    height: 32px;
+    height: 48px;
   }
 
   .wx-day-spark-times {
