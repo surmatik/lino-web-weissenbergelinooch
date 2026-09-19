@@ -4,6 +4,8 @@ coverage/
 .env
 pi-webcam/.env
 pi-webcam/.venv/
+**/__pycache__/
+*.py[cod]
 *.log
 .vscode/
 *:Zone.Identifier
