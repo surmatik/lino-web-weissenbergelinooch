@@ -5,7 +5,6 @@
   const scrubLabel = document.getElementById('scrub-label');
   const stampDate = document.getElementById('stamp-date');
   const stampTime = document.getElementById('stamp-time');
-  const updatedLabel = document.getElementById('updated-label');
   const tempEl = document.getElementById('temp-reading');
   const thumbs = filmstrip ? Array.from(filmstrip.querySelectorAll('.thumb')) : [];
 
@@ -16,20 +15,10 @@
   let activeIndex = 0;
   let liveMode = true;
 
-  function formatUpdated(minutesAgo) {
-    if (minutesAgo === null || minutesAgo === undefined || Number.isNaN(Number(minutesAgo))) {
-      return '—';
-    }
-    const mins = Number(minutesAgo);
-    if (mins <= 0) return 'soeben';
-    if (mins === 1) return '1 Min.';
-    return `${mins} Min.`;
-  }
-
   function updateScrubFill(index) {
     if (!scrubber || thumbs.length <= 1) return;
-      const pct = (index / (thumbs.length - 1)) * 100;
-    scrubber.style.background = `linear-gradient(90deg, var(--accent) 0%, rgba(200, 245, 66, 0.35) ${pct}%, rgba(255, 255, 255, 0.08) ${pct}%)`;
+    const pct = (index / (thumbs.length - 1)) * 100;
+    scrubber.style.background = `linear-gradient(90deg, #111 0%, #111 ${pct}%, #e6e8ee ${pct}%)`;
   }
 
   function setActive(index, { scroll = true } = {}) {
@@ -52,11 +41,6 @@
       scrubLabel.textContent = liveMode
         ? 'Live'
         : `${thumb.dataset.date || ''} ${thumb.dataset.time || ''}`.trim();
-    }
-    if (updatedLabel) {
-      updatedLabel.textContent = formatUpdated(
-        thumb.dataset.ago === '' ? null : Number(thumb.dataset.ago)
-      );
     }
     if (scrubber) scrubber.value = String(index);
     updateScrubFill(index);
@@ -117,7 +101,6 @@
         mainImage.src = `${liveUrl}?t=${Date.now()}`;
         if (stampDate) stampDate.textContent = data.live?.dateLabel || stampDate.textContent;
         if (stampTime) stampTime.textContent = data.live?.timeLabel || stampTime.textContent;
-        if (updatedLabel) updatedLabel.textContent = formatUpdated(data.live?.minutesAgo);
         if (scrubLabel) scrubLabel.textContent = 'Live';
       }
     } catch (_) {

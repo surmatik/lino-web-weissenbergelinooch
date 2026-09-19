@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0d0f14">
+  <meta name="theme-color" content="#f4f5f7">
   <meta name="description" content="Live-Webcam Weissenberge, Glarus – aktuelles Bild, Temperatur und Archiv.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,62 +27,23 @@
           fetchpriority="high"
           data-live-url="<%= live.url %>"
         >
-        <div class="hero-live glass-chip">
+        <div class="hero-live">
           <span class="pulse" aria-hidden="true"></span>
           LIVE
         </div>
-        <div class="hero-stamp glass-chip" id="viewer-stamp" aria-live="polite">
+        <div class="hero-stamp" id="viewer-stamp" aria-live="polite">
           <span class="stamp-time" id="stamp-time"><%= live.timeLabel %></span>
           <span class="stamp-meta">
             <span id="stamp-date"><%= live.dateLabel %></span>
-            <span class="tz"><%= timezone.replace('_', ' ') %></span>
           </span>
         </div>
       </div>
     </section>
 
-    <section class="metrics-grid" id="info-bar" aria-label="Status">
-      <article class="metric-card">
-        <div class="metric-top">
-          <span class="metric-label">Standort</span>
-          <a class="icon-btn icon-btn-sm icon-btn-ghost" href="/#temp" aria-label="Zur Temperatur">↗</a>
-        </div>
-        <p class="metric-value metric-value-text"><%= location %></p>
-      </article>
-
-      <article class="metric-card">
-        <div class="metric-top">
-          <span class="metric-label">Status</span>
-          <span class="icon-btn icon-btn-sm icon-btn-ghost" aria-hidden="true">◉</span>
-        </div>
-        <p class="metric-value live-text">
-          <span class="pulse" aria-hidden="true"></span>
-          LIVE
-        </p>
-      </article>
-
-      <article class="metric-card">
-        <div class="metric-top">
-          <span class="metric-label">Aktualisiert</span>
-        </div>
-        <p class="metric-value metric-value-md" id="updated-label">
-          <% if (live.minutesAgo === null) { %>
-            —
-          <% } else if (live.minutesAgo === 0) { %>
-            soeben
-          <% } else if (live.minutesAgo === 1) { %>
-            1 Min.
-          <% } else { %>
-            <%= live.minutesAgo %> Min.
-          <% } %>
-        </p>
-      </article>
-
-      <article class="metric-card metric-card-accent">
-        <div class="metric-top">
-          <span class="metric-label">Temperatur</span>
-          <a class="icon-btn icon-btn-sm" href="/#temp" aria-label="Wetter">↗</a>
-        </div>
+    <section class="visual-grid" id="info-bar" aria-label="Highlights">
+      <article class="visual-card visual-card-temp">
+        <div class="visual-blob" aria-hidden="true"></div>
+        <span class="metric-label">Temperatur</span>
         <p class="metric-value" id="temp-reading">
           <% if (temperature === null) { %>
             —<span class="temp-unit">°C</span>
@@ -90,6 +51,21 @@
             <%= temperature %><span class="temp-unit">°C</span>
           <% } %>
         </p>
+        <p class="visual-sub">Wölflihoschet</p>
+      </article>
+
+      <% const today = forecast && forecast.length ? forecast[0] : null; %>
+      <article class="visual-card visual-card-weather" id="temp">
+        <div class="visual-blob" aria-hidden="true"></div>
+        <span class="metric-label">Heute</span>
+        <% if (today) { %>
+          <p class="metric-value metric-value-md"><%= today.high %>°</p>
+          <p class="visual-sub"><%= today.label %> · min <%= today.low %>°</p>
+          <span class="forecast-icon" data-icon="<%= today.icon %>" aria-hidden="true"></span>
+        <% } else { %>
+          <p class="metric-value metric-value-md">—</p>
+          <p class="visual-sub">Wetter lädt…</p>
+        <% } %>
       </article>
     </section>
 
@@ -132,7 +108,7 @@
       </div>
     </section>
 
-    <section class="card" id="temp">
+    <section class="card card-forecast">
       <div class="card-head">
         <div>
           <span class="section-label">Forecast</span>
@@ -141,39 +117,20 @@
       </div>
       <% if (forecast && forecast.length) { %>
         <div class="forecast" role="list">
-          <% forecast.forEach((day) => { %>
-            <div class="forecast-day<%= day.isToday ? ' is-today' : '' %>" role="listitem">
+          <% forecast.forEach((day, i) => { %>
+            <div class="forecast-day tone-<%= i % 4 %><%= day.isToday ? ' is-today' : '' %>" role="listitem">
               <span class="forecast-weekday"><%= day.isToday ? 'Heute' : day.weekday %></span>
               <span class="forecast-icon" data-icon="<%= day.icon %>" aria-hidden="true"></span>
               <span class="forecast-temps">
                 <strong><%= day.high %>°</strong>
                 <span><%= day.low %>°</span>
               </span>
-              <span class="forecast-bar" aria-hidden="true" style="--h: <%= Math.round(Math.max(18, Math.min(100, ((day.high + 10) / 40) * 100))) %>%"></span>
             </div>
           <% }) %>
         </div>
       <% } else { %>
         <p class="panel-text">Wettervorhersage gerade nicht verfügbar.</p>
       <% } %>
-    </section>
-
-    <section class="card card-archive">
-      <div class="card-head">
-        <div>
-          <span class="section-label">Archive</span>
-          <h2 class="card-title">Galerie</h2>
-        </div>
-        <a class="icon-btn" href="/webcam" aria-label="Zur Galerie">↗</a>
-      </div>
-      <p class="panel-text">Ältere Aufnahmen nach Datum öffnen.</p>
-      <form class="date-jump" action="/webcam" method="get">
-        <label class="section-label" for="jump-date">Datum</label>
-        <div class="date-row">
-          <input type="date" id="jump-date" name="date" value="">
-          <button type="submit" class="btn-accent">Öffnen</button>
-        </div>
-      </form>
     </section>
   </main>
 

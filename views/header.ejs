@@ -1,10 +1,10 @@
 <header class="site-header">
   <a class="brand" href="/">
-    <img src="/images/logo.png" alt="" width="32" height="32">
-    <span>Weissenberge</span>
+    <img src="/images/logo.png" alt="" width="36" height="36">
+    <span>
+      <strong>Weissenberge</strong>
+      <small>Webcam</small>
+    </span>
   </a>
-  <div class="header-actions">
-    <a class="icon-btn icon-btn-ghost<%= typeof active !== 'undefined' && active === 'live' ? ' is-active' : '' %>" href="/" aria-label="Live" title="Live">◉</a>
-    <a class="icon-btn<%= typeof active !== 'undefined' && active === 'gallery' ? '' : ' icon-btn-ghost' %>" href="/webcam" aria-label="Galerie" title="Galerie">↗</a>
-  </div>
+  <a class="icon-btn" href="/webcam" aria-label="Galerie">↗</a>
 </header>
