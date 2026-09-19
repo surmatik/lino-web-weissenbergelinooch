@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import shutil
 import subprocess
 import sys
@@ -115,11 +116,12 @@ def insert_db(filename: str, stamp: datetime) -> None:
         conn.close()
 
 
-def run() -> int:
+def run(*, respect_window: bool = False) -> int:
     ensure_layout()
     moment = now_local()
 
-    if not in_capture_window(moment):
+    # Manual runs always capture; only the systemd timer passes --scheduled.
+    if respect_window and not in_capture_window(moment):
         logger.info(
             "Outside capture window (08:00–17:00 %s) — skipping (local=%s)",
             moment.tzname(),
@@ -158,5 +160,16 @@ def run() -> int:
             return 1
 
 
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Capture one webcam frame")
+    parser.add_argument(
+        "--scheduled",
+        action="store_true",
+        help="Respect 08:00–17:00 window (used by the systemd timer)",
+    )
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    sys.exit(run())
+    args = parse_args()
+    sys.exit(run(respect_window=args.scheduled))

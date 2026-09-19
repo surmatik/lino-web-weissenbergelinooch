@@ -77,8 +77,11 @@ sudo usermod -aG video scrawl-minimal-storm
 
 ```bash
 systemctl list-timers 'webcam-*'
+# Manual test capture — always takes a frame (ignores 08:00–17:00)
 sudo -u scrawl-minimal-storm /opt/weissenberge-webcam/.venv/bin/python /opt/weissenberge-webcam/capture.py
 ```
+
+The timer invokes `capture.py --scheduled` (skips outside the daytime window). A plain manual run never skips for time-of-day.
 
 Services run as **scrawl-minimal-storm** (in group `video`), not via `sudo bash`.
 
