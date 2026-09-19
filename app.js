@@ -1,52 +1,101 @@
 const express = require('express');
-const app = express();
-const port = 3000;
-const db = require('./database/db');
 const axios = require('axios');
+const db = require('./database/db');
 
-// Statische Dateien (CSS, Bilder, JavaScript) im "public" Verzeichnis servieren
+const app = express();
+const port = Number(process.env.PORT) || 3000;
+const imagesPerPage = 9;
+const HEATING_DATA_URL =
+  process.env.HEATING_DATA_URL ||
+  'https://weissenberge-data.srv-lino-02.surmatik.ch/heating-data/all_data.json';
+
 app.use(express.static('public'));
-
-// EJS als Template-Engine einstellen
 app.set('view engine', 'ejs');
 
-// Definition der Anzahl der Bilder pro Seite
-const imagesPerPage = 9;
+function parsePage(value) {
+  const page = Number.parseInt(value, 10);
+  if (!Number.isFinite(page) || page < 1) {
+    return 1;
+  }
+  return page;
+}
 
 app.get('/', async (req, res) => {
   try {
-    const response = await axios.get('https://weissenberge-data.srv-lino-02.surmatik.ch/heating-data/all_data.json');
-
-    const heatingData = response.data;
-    const aussentemperatur = heatingData.AUSSENTEMPERATUR;
-
-    res.render('index', { aussentemperatur });
+    const response = await axios.get(HEATING_DATA_URL, { timeout: 8000 });
+    const aussentemperatur = response.data?.AUSSENTEMPERATUR ?? '-';
+    res.render('index', {
+      aussentemperatur,
+      cacheBust: Date.now(),
+    });
   } catch (error) {
-    console.error('Fehler beim Abrufen der Daten:', error);
-    
-    res.render('index', { aussentemperatur: '-' });
+    console.error('Fehler beim Abrufen der Temperaturdaten:', error.message);
+    res.render('index', {
+      aussentemperatur: '-',
+      cacheBust: Date.now(),
+    });
   }
 });
 
-
 app.get('/webcam', async (req, res) => {
-  const page = req.query.page || 1;
-  const offset = (page - 1) * imagesPerPage;
+  let page = parsePage(req.query.page);
 
   try {
     const totalImages = await db.getTotalImagesCount();
+    const totalPages = Math.max(1, Math.ceil(totalImages / imagesPerPage));
+
+    if (page > totalPages) {
+      page = totalPages;
+    }
+
+    const offset = (page - 1) * imagesPerPage;
     const images = await db.getImagesPerPage(imagesPerPage, offset);
+    const hasPrevPage = page > 1;
+    const hasNextPage = page < totalPages;
 
-    const hasNextPage = (page * imagesPerPage) < totalImages;
-    const nextPage = hasNextPage ? page + 1 : null;
-
-    res.render('webcam', { images, page, nextPage });
+    res.render('webcam', {
+      images,
+      page,
+      totalPages,
+      totalImages,
+      imagesPerPage,
+      prevPage: hasPrevPage ? page - 1 : null,
+      nextPage: hasNextPage ? page + 1 : null,
+    });
   } catch (error) {
-    console.error('Fehler beim Abrufen der Daten:', error);
-    res.status(500).send('Ein Fehler ist aufgetreten.');
+    console.error('Fehler beim Abrufen der Webcam-Bilder:', error.message);
+    res.status(500).render('webcam', {
+      images: [],
+      page: 1,
+      totalPages: 1,
+      totalImages: 0,
+      imagesPerPage,
+      prevPage: null,
+      nextPage: null,
+      error: 'Die Webcam-Galerie konnte gerade nicht geladen werden.',
+    });
   }
 });
 
-app.listen(port, () => {
+app.use((req, res) => {
+  res.status(404).send('Seite nicht gefunden.');
+});
+
+const server = app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);
 });
+
+async function shutdown(signal) {
+  console.log(`${signal} empfangen, Server wird beendet…`);
+  server.close(async () => {
+    try {
+      await db.close();
+    } catch (error) {
+      console.error('Fehler beim Schliessen der Datenbank:', error.message);
+    }
+    process.exit(0);
+  });
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

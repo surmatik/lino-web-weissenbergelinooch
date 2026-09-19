@@ -1,43 +1,55 @@
-<!-- views/webcam.ejs -->
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Webcam-Galerie Weissenberge – aktuelle und ältere Bergbilder.">
   <link rel="stylesheet" type="text/css" href="/css/styles.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-
-  <title>Weissenberge</title>
+  <title>Webcam – Weissenberge</title>
 </head>
 <body>
-  <div id="header">
-    <%- include('header') %>
-  </div>
-  
+  <%- include('header') %>
+
   <main>
-    <div class="box">
-        <a href="/" class="button">&#9754; zurück</a>
-        <h1>Webcam Weiesenberge</h1>
-    </div>
-    <div class="gallery-container">
-      <% for (const image of images) { %>
-        <a href="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/<%= image.filename %>">
-            <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/<%= image.filename %>" alt="Bild">
-        </a>
+    <div class="box gallery-header">
+      <a href="/" class="button">&#9754; zurück</a>
+      <h1>Webcam Weissenberge</h1>
+      <% if (typeof error !== 'undefined' && error) { %>
+        <p class="error-message"><%= error %></p>
+      <% } else if (totalImages === 0) { %>
+        <p>Aktuell sind keine Webcam-Bilder verfügbar.</p>
+      <% } else { %>
+        <p class="gallery-meta">Seite <%= page %> von <%= totalPages %> · <%= totalImages %> Bilder</p>
       <% } %>
     </div>
-    <div class="pagination">
-        <% if (page > 1) { %>
-          <a href="/webcam?page=<%= page - 1 %>" class="button">Vorherige Seite</a>
+
+    <% if (images.length > 0) { %>
+      <div class="gallery-container">
+        <% images.forEach((image, index) => { %>
+          <a href="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/<%= image.filename %>" target="_blank" rel="noopener noreferrer">
+            <img
+              src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/<%= image.filename %>"
+              alt="Webcam-Bild <%= (page - 1) * imagesPerPage + index + 1 %>"
+              loading="lazy"
+            >
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <% if (prevPage || nextPage) { %>
+      <nav class="pagination" aria-label="Seitennavigation">
+        <% if (prevPage) { %>
+          <a href="/webcam?page=<%= prevPage %>" class="button">Vorherige Seite</a>
         <% } %>
         <% if (nextPage) { %>
           <a href="/webcam?page=<%= nextPage %>" class="button">Nächste Seite</a>
         <% } %>
-      </div>
+      </nav>
+    <% } %>
   </main>
 
-  <div id="footer">
-    <%- include('footer') %>
-  </div>
+  <%- include('footer') %>
 </body>
 </html>
