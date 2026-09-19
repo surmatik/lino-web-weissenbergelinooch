@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919ad">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919ae">
   <title>Wetter – Weissenberge Webcam</title>
 </head>
 <body class="page-weather">
@@ -73,7 +73,7 @@
           <p class="wx-feels">Gefühlt wie <%= Number(current.feelsLike).toLocaleString('de-CH', { maximumFractionDigits: 1 }) %>°C</p>
         <% } %>
         <% if (stationTemp !== null) { %>
-          <p class="wx-station">Messstation <%= stationTemp %>°C</p>
+          <p class="wx-station">Messstation Weissenberge <%= stationTemp %>°C</p>
         <% } %>
       </section>
 
@@ -263,7 +263,7 @@
       </section>
     <% } %>
 
-    <p class="weather-source">Open-Meteo · Station Wölflihoschet</p>
+    <p class="weather-source">Open-Meteo · Messstation Weissenberge</p>
   </main>
 
   <%- include('footer', { active: 'weather' }) %>
