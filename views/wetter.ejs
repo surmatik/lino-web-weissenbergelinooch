@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919ak">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919al">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32">
@@ -113,6 +113,7 @@
                 );
                 let sparkLine = '';
                 let sparkArea = '';
+                let sparkTimeLabels = [];
                 if (sparkTemps.length >= 2) {
                   const vals = sparkTemps.map((h) => Number(h.temperature));
                   const tMin = Math.min(...vals);
@@ -132,6 +133,16 @@
                   sparkArea = `M ${pts[0].x.toFixed(1)} ${baseY}`;
                   pts.forEach((p) => { sparkArea += ` L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`; });
                   sparkArea += ` L ${pts[pts.length - 1].x.toFixed(1)} ${baseY} Z`;
+                  const hourFromTime = (h) => {
+                    const match = String(h.time || '').match(/(\d{1,2})/);
+                    return match ? match[1].padStart(2, '0') : '';
+                  };
+                  const mid = sparkTemps[Math.floor((sparkTemps.length - 1) / 2)];
+                  sparkTimeLabels = [
+                    hourFromTime(sparkTemps[0]),
+                    hourFromTime(mid),
+                    hourFromTime(sparkTemps[sparkTemps.length - 1]),
+                  ].filter(Boolean);
                 }
               %>
               <div
@@ -142,14 +153,13 @@
                 <span class="wx-day-name"><%= dayLabel %></span>
                 <span class="forecast-icon wx-day-icon" data-icon="<%= day.icon %>" aria-hidden="true"></span>
                 <span class="wx-day-rain"><%= day.precipProb === null || day.precipProb === 0 ? '' : day.precipProb + '%' %></span>
-                <span class="wx-day-temps">
-                  <span class="wx-day-low"><span class="wx-day-temp-label">min</span> <%= day.low %>°</span>
-                  <% if (sparkLine) { %>
+                <span class="wx-day-low"><span class="wx-day-temp-label">min</span> <%= day.low %>°</span>
+                <% if (sparkLine) { %>
+                  <span class="wx-day-spark-wrap">
                     <svg
                       class="wx-day-spark"
                       viewBox="0 0 120 40"
-                      width="120"
-                      height="40"
+                      preserveAspectRatio="none"
                       role="img"
                       aria-label="Temperaturverlauf <%= dayLabel %>"
                     >
@@ -171,11 +181,18 @@
                         points="<%= sparkLine %>"
                       />
                     </svg>
-                  <% } else { %>
-                    <span class="wx-day-spark-placeholder" aria-hidden="true"></span>
-                  <% } %>
-                  <span class="wx-day-high"><span class="wx-day-temp-label">max</span> <%= day.high %>°</span>
-                </span>
+                    <% if (sparkTimeLabels.length) { %>
+                      <span class="wx-day-spark-times" aria-hidden="true">
+                        <% sparkTimeLabels.forEach((label) => { %>
+                          <span><%= label %></span>
+                        <% }) %>
+                      </span>
+                    <% } %>
+                  </span>
+                <% } else { %>
+                  <span class="wx-day-spark-placeholder" aria-hidden="true"></span>
+                <% } %>
+                <span class="wx-day-high"><span class="wx-day-temp-label">max</span> <%= day.high %>°</span>
               </div>
             <% }) %>
           </div>

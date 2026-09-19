@@ -1047,7 +1047,7 @@ a {
 
 .wx-day {
   display: grid;
-  grid-template-columns: 52px 26px 40px minmax(0, 1fr);
+  grid-template-columns: 52px 26px 40px auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-height: 52px;
@@ -1088,20 +1088,11 @@ a {
   text-align: center;
 }
 
-.wx-day-temps {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-width: 0;
-}
-
 .wx-day-low,
 .wx-day-high {
   font-weight: 700;
   font-size: 0.9rem;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .wx-day-temp-label {
@@ -1118,22 +1109,39 @@ a {
 
 .wx-day-high {
   color: #e06a2f;
+  text-align: right;
+}
+
+.wx-day-spark-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  width: 100%;
 }
 
 .wx-day-spark {
   display: block;
-  flex: 1 1 100px;
   width: 100%;
-  max-width: 140px;
-  min-width: 96px;
-  height: 40px;
+  height: 28px;
   overflow: visible;
+}
+
+.wx-day-spark-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: 600;
+  color: rgba(31, 48, 56, 0.55);
+  letter-spacing: 0.01em;
 }
 
 .wx-day-spark-line {
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .wx-day-spark-area {
@@ -1141,9 +1149,8 @@ a {
 }
 
 .wx-day-spark-placeholder {
-  flex: 1 1 100px;
-  max-width: 140px;
-  min-width: 96px;
+  min-width: 0;
+  width: 100%;
   height: 40px;
 }
 
@@ -1388,18 +1395,17 @@ a {
   }
 
   .wx-day {
-    grid-template-columns: 64px 28px 44px minmax(0, 1fr);
+    grid-template-columns: 64px 28px 44px auto minmax(0, 1fr) auto;
     gap: 10px;
     min-height: 56px;
   }
 
-  .wx-day-temps {
-    gap: 10px;
+  .wx-day-spark {
+    height: 32px;
   }
 
-  .wx-day-spark {
-    max-width: 140px;
-    height: 42px;
+  .wx-day-spark-times {
+    font-size: 11px;
   }
 
   .wx-facts {
