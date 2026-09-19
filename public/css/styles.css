@@ -799,7 +799,7 @@ a {
 .wx-hero {
   text-align: center;
   padding: 18px 12px 8px;
-  color: var(--ink);
+  color: #142830;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -809,7 +809,7 @@ a {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--muted);
+  color: #1e3a48;
 }
 
 .wx-temp-label {
@@ -818,7 +818,7 @@ a {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #2a4a58;
 }
 
 .wx-temp {
@@ -828,6 +828,7 @@ a {
   letter-spacing: -0.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  color: #0f2430;
 }
 
 .wx-temp-unit {
@@ -842,6 +843,7 @@ a {
   margin: 10px 0 0;
   font-size: 1.2rem;
   font-weight: 600;
+  color: #1a303c;
 }
 
 .wx-minmax {
@@ -855,7 +857,7 @@ a {
   font-size: 0.95rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: #142830;
 }
 
 .wx-mm-label {
@@ -873,13 +875,14 @@ a {
   margin: 12px 0 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--muted);
+  color: #2a4a58;
 }
 
 .wx-station {
   margin: 8px 0 0;
   font-size: 13px;
-  color: var(--muted-2);
+  font-weight: 600;
+  color: #355564;
 }
 
 .wx-panel {
@@ -1344,8 +1347,12 @@ a {
   }
 
   .alpine-ridges {
-    height: clamp(320px, 66vh, 520px);
+    height: clamp(360px, 72vh, 580px);
     filter: drop-shadow(0 -12px 28px rgba(20, 55, 75, 0.35));
+  }
+
+  .page-weather .alpine-ridges {
+    height: clamp(400px, 76vh, 640px);
   }
 
   .alpine-sky {
