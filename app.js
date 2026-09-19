@@ -2,6 +2,7 @@ const express = require('express');
 const axios = require('axios');
 const db = require('./database/db');
 const frames = require('./lib/frames');
+const weather = require('./lib/weather');
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
@@ -36,11 +37,21 @@ async function fetchTemperature() {
   }
 }
 
+async function fetchForecast() {
+  try {
+    return await weather.getForecast(6);
+  } catch (error) {
+    console.error('Wettervorhersage fehlgeschlagen:', error.message);
+    return [];
+  }
+}
+
 app.get('/', async (req, res) => {
-  const [temperature, live, strip] = await Promise.all([
+  const [temperature, live, strip, forecast] = await Promise.all([
     fetchTemperature(),
     frames.getLiveMeta(),
     frames.getRollingFrames(),
+    fetchForecast(),
   ]);
 
   res.render('index', {
@@ -49,6 +60,7 @@ app.get('/', async (req, res) => {
     temperature,
     live,
     strip,
+    forecast,
     webcamBase: frames.WEBCAM_BASE,
     cacheBust: Date.now(),
   });

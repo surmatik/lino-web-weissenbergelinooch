@@ -26,6 +26,12 @@
     return `vor ${mins} Min. aktualisiert`;
   }
 
+  function updateScrubFill(index) {
+    if (!scrubber || thumbs.length <= 1) return;
+    const pct = (index / (thumbs.length - 1)) * 100;
+    scrubber.style.background = `linear-gradient(90deg, var(--accent) 0%, rgba(62, 198, 216, 0.35) ${pct}%, rgba(255, 255, 255, 0.1) ${pct}%)`;
+  }
+
   function setActive(index, { scroll = true } = {}) {
     if (index < 0 || index >= thumbs.length) return;
     activeIndex = index;
@@ -53,6 +59,7 @@
       );
     }
     if (scrubber) scrubber.value = String(index);
+    updateScrubFill(index);
 
     if (scroll) {
       thumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -91,7 +98,7 @@
       const data = await response.json();
 
       if (tempEl && data.temperature !== null && data.temperature !== undefined) {
-        tempEl.textContent = `${data.temperature} °C`;
+        tempEl.innerHTML = `${data.temperature}<span class="temp-unit">°C</span>`;
       }
 
       const liveThumb = thumbs.find((thumb) => thumb.dataset.isLive === '1');
@@ -119,6 +126,6 @@
   }
 
   setInterval(refreshLive, refreshMs);
-  // Soft refresh shortly after load in case image was cached mid-interval
   setTimeout(refreshLive, 30_000);
+  updateScrubFill(0);
 })();
