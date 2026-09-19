@@ -3,66 +3,90 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Webcam und Aussentemperatur von den Weissenbergen im Kanton Glarus.">
-  <link rel="stylesheet" type="text/css" href="/css/styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <meta name="description" content="Live-Webcam und Aussentemperatur von den Weissenbergen im Kanton Glarus.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
   <title>Weissenberge</title>
 </head>
-<body>
-  <%- include('header') %>
+<body class="page-home">
+  <%- include('header', { active: 'home' }) %>
 
   <main>
-    <div class="top-image">
-      <img
-        src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/webcam.jpg?t=<%= cacheBust %>"
-        alt="Aktuelles Webcam-Bild Weissenberge"
-        width="1280"
-        height="720"
-      >
-    </div>
+    <section class="hero" aria-label="Live Webcam">
+      <div class="hero-media">
+        <img
+          src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/webcam.jpg?t=<%= cacheBust %>"
+          alt="Aktuelles Webcam-Bild Weissenberge"
+          width="1920"
+          height="1080"
+          fetchpriority="high"
+        >
+      </div>
+      <div class="hero-copy">
+        <p class="brand">Weissenberge</p>
+        <h1>Bergpanorama aus dem Glarnerland</h1>
+        <p class="lede">Live-Blick gegenüber den Weissenbergen. Neues Bild alle 15 Minuten.</p>
+        <div class="hero-actions">
+          <a href="/webcam" class="btn btn-primary">Galerie öffnen</a>
+          <a href="#temperatur" class="btn btn-ghost"><%= aussentemperatur %> °C</a>
+        </div>
+      </div>
+    </section>
 
-    <section class="box" id="webcam">
-      <h1>Webcam Weissenberge</h1>
-      <p>
-        Geniesse einen schönen Ausblick direkt auf das Bergpanorama gegenüber der
-        Weissenberge im Kanton Glarus. Die Webcam erstellt alle 15 Minuten ein neues Bild.
-      </p>
-      <div class="last-images">
+    <section class="section" id="aktuell">
+      <div class="section-intro">
+        <h2>Letzte Aufnahmen</h2>
+        <p>Die vier neuesten Bilder der Webcam.</p>
+      </div>
+      <div class="shot-grid">
         <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/1.jpg" alt="Webcam-Bild vor 15 Minuten" loading="lazy">
         <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/2.jpg" alt="Webcam-Bild vor 30 Minuten" loading="lazy">
         <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/3.jpg" alt="Webcam-Bild vor 45 Minuten" loading="lazy">
         <img src="https://weissenberge-data.srv-lino-02.surmatik.ch/webcam/4.jpg" alt="Webcam-Bild vor 60 Minuten" loading="lazy">
       </div>
-      <a href="/webcam" class="button">&#10140; mehr</a>
+      <p class="section-cta">
+        <a href="/webcam" class="btn btn-primary">Alle Bilder ansehen</a>
+      </p>
     </section>
 
-    <section class="box" id="temperatur">
-      <h1>Temperatur</h1>
-      <p>Aktuelle Aussentemperatur Wölflihoschet: <strong><%= aussentemperatur %></strong> °C</p>
+    <section class="section section-temp" id="temperatur">
+      <div class="section-intro">
+        <h2>Temperatur</h2>
+        <p>Aussentemperatur Wölflihoschet</p>
+      </div>
+      <p class="temp-value"><span><%= aussentemperatur %></span> °C</p>
     </section>
 
-    <section class="box" id="wetter">
-      <h1>Wetter</h1>
-      <div class="wetter-desktop">
+    <section class="section" id="wetter">
+      <div class="section-intro">
+        <h2>Wetter</h2>
+        <p>Aktuelle Vorhersage für die Region.</p>
+      </div>
+      <div class="wetter-frame wetter-desktop">
         <img
           src="https://www.daswetter.com/wimages/fotof6b00d5cba5c5ef6fb215b14a8e5f0d9.png"
-          alt="Wettervorhersage Weissenberge Desktop"
+          alt="Wettervorhersage Weissenberge"
           loading="lazy"
         >
       </div>
-      <div class="wetter-mobile">
+      <div class="wetter-frame wetter-mobile">
         <img
           src="https://www.daswetter.com/wimages/foto4608d857614a7b872b18999623f7b643.png"
-          alt="Wettervorhersage Weissenberge Mobil"
+          alt="Wettervorhersage Weissenberge"
           loading="lazy"
         >
       </div>
     </section>
 
-    <section class="box" id="video">
-      <h1>Weissenberge von oben</h1>
-      <div class="video">
-        <div class="video-container">
+    <section class="section" id="video">
+      <div class="section-intro">
+        <h2>Von oben</h2>
+        <p>Weissenberge aus der Luft.</p>
+      </div>
+      <div class="video-shell">
+        <div class="video-frame">
           <iframe
             src="https://www.youtube.com/embed/i_X7h9n5Uks"
             title="Weissenberge von oben"
@@ -76,5 +100,6 @@
   </main>
 
   <%- include('footer') %>
+  <script src="/js/site.js" defer></script>
 </body>
 </html>
