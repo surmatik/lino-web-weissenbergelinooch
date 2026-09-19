@@ -951,6 +951,75 @@ a {
   color: var(--ink);
 }
 
+.wx-chart-sub {
+  margin: 14px 0 4px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(31, 48, 56, 0.08);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.wx-chart-wrap {
+  margin: 0 -2px -2px;
+  min-width: 0;
+}
+
+.wx-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 140px;
+  overflow: visible;
+}
+
+.wx-chart-grid {
+  stroke: rgba(61, 111, 143, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.wx-chart-ylabel,
+.wx-chart-xlabel {
+  fill: var(--muted);
+  font-family: var(--font);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.wx-chart-xlabel {
+  font-variant-numeric: tabular-nums;
+}
+
+.wx-chart-area {
+  stroke: none;
+}
+
+.wx-chart-line {
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wx-chart-now-ring {
+  fill: rgba(255, 122, 69, 0.18);
+  stroke: none;
+}
+
+.wx-chart-now {
+  fill: var(--orange);
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.wx-chart-now-label {
+  fill: var(--ink);
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .wx-hourly {
   display: flex;
   gap: 6px;
@@ -1092,7 +1161,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -1101,7 +1170,6 @@ a {
   font-weight: 700;
   font-size: 0.9rem;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .wx-day-temp-label {
@@ -1118,26 +1186,6 @@ a {
 
 .wx-day-high {
   color: #e06a2f;
-}
-
-.wx-day-spark {
-  display: block;
-  flex: 1 1 80px;
-  width: 100%;
-  max-width: 120px;
-  min-width: 72px;
-  height: 28px;
-  overflow: visible;
-}
-
-.wx-day-spark-placeholder {
-  flex: 1 1 80px;
-  max-width: 120px;
-  min-width: 72px;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #4eb6ff, #ff7a45);
-  opacity: 0.45;
 }
 
 .wx-facts {
@@ -1387,12 +1435,16 @@ a {
   }
 
   .wx-day-temps {
-    gap: 8px;
+    gap: 12px;
   }
 
-  .wx-day-spark {
-    max-width: 120px;
-    height: 30px;
+  .wx-chart {
+    max-height: 156px;
+  }
+
+  .wx-chart-ylabel,
+  .wx-chart-xlabel {
+    font-size: 9px;
   }
 
   .wx-facts {
