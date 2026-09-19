@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919k">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919l">
   <title>Wetter – Weissenberge Webcam</title>
 </head>
 <body class="page-weather">
@@ -54,23 +54,31 @@
     <% } else if (current) { %>
       <section class="wx-hero" aria-label="Aktuelles Wetter">
         <p class="wx-place">Wölflihoschet</p>
+        <p class="wx-temp-label">Aktuelle Temperatur</p>
         <p class="wx-temp">
-          <% if (current.temperature === null) { %>—<% } else { %><%= Math.round(current.temperature) %>°<% } %>
-        </p>
-        <p class="wx-condition"><%= current.label %></p>
-        <p class="wx-range">
-          <% if (today) { %>H:<%= today.high %>° · T:<%= today.low %>°<% } %>
-          <% if (current.feelsLike !== null) { %>
-            <span>· Gefühlt <%= Math.round(current.feelsLike) %>°</span>
+          <% if (current.temperature === null) { %>
+            —<span class="wx-temp-unit">°C</span>
+          <% } else { %>
+            <%= Number(current.temperature).toLocaleString('de-CH', { minimumFractionDigits: 0, maximumFractionDigits: 1 }) %><span class="wx-temp-unit">°C</span>
           <% } %>
         </p>
+        <p class="wx-condition"><%= current.label %></p>
+        <% if (today) { %>
+          <div class="wx-minmax" aria-label="Temperatur heute">
+            <span class="wx-min"><span class="wx-mm-label">Min</span> <%= today.low %>°C</span>
+            <span class="wx-max"><span class="wx-mm-label">Max</span> <%= today.high %>°C</span>
+          </div>
+        <% } %>
+        <% if (current.feelsLike !== null) { %>
+          <p class="wx-feels">Gefühlt wie <%= Number(current.feelsLike).toLocaleString('de-CH', { maximumFractionDigits: 1 }) %>°C</p>
+        <% } %>
         <% if (stationTemp !== null) { %>
-          <p class="wx-station">Station <%= stationTemp %>°C</p>
+          <p class="wx-station">Messstation <%= stationTemp %>°C</p>
         <% } %>
       </section>
 
       <% if (hours && hours.length) { %>
-        <section class="wx-panel" aria-label="Stündlich">
+        <section class="wx-panel wx-panel-hourly" aria-label="Stündlich">
           <h2 class="wx-panel-title">Stündlich</h2>
           <div class="wx-hourly" role="list">
             <% hours.forEach((hour) => { %>
@@ -82,7 +90,7 @@
                 <% } else { %>
                   <span class="wx-hour-rain wx-hour-rain-empty"></span>
                 <% } %>
-                <span class="wx-hour-temp"><%= hour.temperature === null ? '—' : hour.temperature + '°' %></span>
+                <span class="wx-hour-temp"><%= hour.temperature === null ? '—' : hour.temperature + '°C' %></span>
               </div>
             <% }) %>
           </div>
@@ -90,7 +98,7 @@
       <% } %>
 
       <% if (days && days.length) { %>
-        <section class="wx-panel" aria-label="7-Tage-Vorhersage">
+        <section class="wx-panel wx-panel-daily" aria-label="7-Tage-Vorhersage">
           <h2 class="wx-panel-title">7 Tage</h2>
           <div class="wx-daily" role="list">
             <% days.forEach((day) => { %>
@@ -99,9 +107,9 @@
                 <span class="forecast-icon wx-day-icon" data-icon="<%= day.icon %>" aria-hidden="true"></span>
                 <span class="wx-day-rain"><%= day.precipProb === null || day.precipProb === 0 ? '' : day.precipProb + '%' %></span>
                 <span class="wx-day-temps">
-                  <span class="wx-day-low"><%= day.low %>°</span>
+                  <span class="wx-day-low"><span class="wx-mm-label">Min</span> <%= day.low %>°</span>
                   <span class="wx-day-bar" aria-hidden="true"></span>
-                  <span class="wx-day-high"><%= day.high %>°</span>
+                  <span class="wx-day-high"><span class="wx-mm-label">Max</span> <%= day.high %>°</span>
                 </span>
               </div>
             <% }) %>
@@ -109,31 +117,31 @@
         </section>
       <% } %>
 
-      <section class="wx-panel" aria-label="Details">
+      <section class="wx-panel wx-panel-details" aria-label="Details">
         <h2 class="wx-panel-title">Details</h2>
         <dl class="wx-facts">
-          <div>
+          <div class="wx-fact wx-fact-humidity">
             <dt>Luftfeuchtigkeit</dt>
             <dd><%= current.humidity === null ? '—' : current.humidity + '%' %></dd>
           </div>
-          <div>
+          <div class="wx-fact wx-fact-wind">
             <dt>Wind</dt>
             <dd><%= current.windSpeed === null ? '—' : current.windSpeed + ' km/h ' + current.windDirection %></dd>
           </div>
-          <div>
+          <div class="wx-fact wx-fact-gust">
             <dt>Böen</dt>
             <dd><%= current.windGusts === null ? '—' : current.windGusts + ' km/h' %></dd>
           </div>
-          <div>
+          <div class="wx-fact wx-fact-rain">
             <dt>Niederschlag</dt>
             <dd><%= current.precipitation === null ? '—' : current.precipitation + ' mm' %></dd>
           </div>
           <% if (today) { %>
-            <div>
+            <div class="wx-fact wx-fact-uv">
               <dt>UV-Index</dt>
               <dd><%= today.uvIndex === null ? '—' : today.uvIndex %></dd>
             </div>
-            <div>
+            <div class="wx-fact wx-fact-sun">
               <dt>Sonne</dt>
               <dd><%= today.sunrise %> – <%= today.sunset %></dd>
             </div>
