@@ -653,21 +653,7 @@ a {
   color: rgba(255, 255, 255, 0.8);
 }
 
-.date-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.date-filter label {
-  display: block;
-  margin-bottom: 8px;
-}
-
-.date-filter input[type="date"],
 .pager a,
-.chip,
 .btn-accent {
   font: inherit;
   color: var(--ink);
@@ -676,10 +662,7 @@ a {
   border-radius: 999px;
   padding: 10px 12px;
   min-height: 42px;
-}
-
-.date-filter input[type="date"] {
-  flex: 1 1 160px;
+  text-decoration: none;
 }
 
 .btn-accent {
@@ -687,14 +670,6 @@ a {
   border-color: var(--slate);
   color: #fff;
   cursor: pointer;
-  font-weight: 600;
-}
-
-.text-link {
-  display: inline-block;
-  margin-top: 10px;
-  color: var(--slate);
-  text-decoration: none;
   font-weight: 600;
 }
 
@@ -753,33 +728,6 @@ a {
 
 .status.error {
   color: #a33;
-}
-
-.date-chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.date-chips::-webkit-scrollbar {
-  display: none;
-}
-
-.chip {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.chip.is-active {
-  background: var(--slate);
-  border-color: var(--slate);
-  color: #fff;
 }
 
 .archive-grid {

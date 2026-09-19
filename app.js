@@ -21,11 +21,6 @@ function parsePage(value) {
   return page;
 }
 
-function parseDate(value) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  return value;
-}
-
 async function fetchTemperature() {
   try {
     const response = await axios.get(HEATING_DATA_URL, { timeout: 8000 });
@@ -118,19 +113,15 @@ app.get('/wetter', async (req, res) => {
 
 app.get('/webcam', async (req, res) => {
   let page = parsePage(req.query.page);
-  const selectedDate = parseDate(req.query.date);
 
   try {
-    const availableDates = await db.getAvailableDates();
-    const totalImages = await db.getTotalImagesCount(selectedDate);
+    const totalImages = await db.getTotalImagesCount();
     const totalPages = Math.max(1, Math.ceil(totalImages / imagesPerPage) || 1);
 
     if (page > totalPages) page = totalPages;
 
     const offset = (page - 1) * imagesPerPage;
-    const images = selectedDate
-      ? await db.getImagesByDate(selectedDate, imagesPerPage, offset)
-      : await db.getImagesPerPage(imagesPerPage, offset);
+    const images = await db.getImagesPerPage(imagesPerPage, offset);
 
     res.render('webcam', {
       images: images.map((image) => ({
@@ -145,8 +136,6 @@ app.get('/webcam', async (req, res) => {
       imagesPerPage,
       prevPage: page > 1 ? page - 1 : null,
       nextPage: page < totalPages ? page + 1 : null,
-      selectedDate,
-      availableDates,
       webcamBase: frames.WEBCAM_BASE,
     });
   } catch (error) {
@@ -159,8 +148,6 @@ app.get('/webcam', async (req, res) => {
       imagesPerPage,
       prevPage: null,
       nextPage: null,
-      selectedDate: null,
-      availableDates: [],
       webcamBase: frames.WEBCAM_BASE,
       error: 'Die Galerie konnte gerade nicht geladen werden.',
     });

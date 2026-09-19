@@ -28,43 +28,9 @@ async function getImagesPerPage(perPage, offset) {
   return result.rows;
 }
 
-async function getTotalImagesCount(date = null) {
-  if (date) {
-    const result = await pool.query(
-      `SELECT COUNT(*)::int AS count
-       FROM webcam1
-       WHERE timestamp::date = $1::date`,
-      [date]
-    );
-    return result.rows[0].count;
-  }
+async function getTotalImagesCount() {
   const result = await pool.query('SELECT COUNT(*)::int AS count FROM webcam1');
   return result.rows[0].count;
-}
-
-async function getImagesByDate(date, perPage, offset) {
-  const result = await pool.query(
-    `SELECT filename, timestamp
-     FROM webcam1
-     WHERE timestamp::date = $1::date
-     ORDER BY timestamp DESC
-     LIMIT $2 OFFSET $3`,
-    [date, perPage, offset]
-  );
-  return result.rows;
-}
-
-async function getAvailableDates(limit = 365) {
-  const result = await pool.query(
-    `SELECT to_char(timestamp::date, 'YYYY-MM-DD') AS day,
-            COUNT(*)::int AS count
-     FROM webcam1
-     GROUP BY timestamp::date
-     ORDER BY timestamp::date DESC
-     LIMIT $1`,
-    [limit]
-  );
-  return result.rows;
 }
 
 async function getLatestArchive() {
@@ -84,8 +50,6 @@ async function close() {
 module.exports = {
   getImagesPerPage,
   getTotalImagesCount,
-  getImagesByDate,
-  getAvailableDates,
   getLatestArchive,
   close,
 };

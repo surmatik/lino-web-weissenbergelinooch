@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#5ba3c9">
-  <meta name="description" content="Webcam-Archiv Weissenberge – Bilder nach Datum filtern.">
+  <meta name="description" content="Webcam-Archiv Weissenberge – aktuelle und ältere Aufnahmen.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919i">
+  <link rel="stylesheet" href="/css/styles.css?v=20260919j">
   <title>Galerie – Weissenberge Webcam</title>
 </head>
 <body>
@@ -55,49 +55,12 @@
           <% if (typeof error !== 'undefined' && error) { %>
             <p class="status error"><%= error %></p>
           <% } else { %>
-            <p class="status">
-              <% if (selectedDate) { %>
-                <%= selectedDate %> · <%= totalImages %> Bilder
-              <% } else { %>
-                <%= totalImages %> Bilder · Seite <%= page %>/<%= totalPages %>
-              <% } %>
-            </p>
+            <p class="status"><%= totalImages %> Bilder · Seite <%= page %>/<%= totalPages %></p>
           <% } %>
         </div>
         <a class="btn-accent" href="/" aria-label="Zurück zur Live-Ansicht">← Zurück</a>
       </div>
-
-      <form class="date-filter" method="get" action="/webcam">
-        <label class="section-label" for="date">Datum</label>
-        <div class="date-row">
-          <input
-            type="date"
-            id="date"
-            name="date"
-            value="<%= selectedDate || '' %>"
-            <% if (availableDates.length) { %>
-              min="<%= availableDates[availableDates.length - 1].day %>"
-              max="<%= availableDates[0].day %>"
-            <% } %>
-          >
-          <button type="submit" class="btn-accent">Filtern</button>
-        </div>
-        <% if (selectedDate) { %>
-          <a class="text-link" href="/webcam">Filter zurücksetzen</a>
-        <% } %>
-      </form>
     </section>
-
-    <% if (availableDates.length) { %>
-      <div class="date-chips" aria-label="Verfügbare Tage">
-        <% availableDates.slice(0, 14).forEach((entry) => { %>
-          <a
-            href="/webcam?date=<%= entry.day %>"
-            class="chip<%= selectedDate === entry.day ? ' is-active' : '' %>"
-          ><%= entry.day %></a>
-        <% }) %>
-      </div>
-    <% } %>
 
     <% if (images.length > 0) { %>
       <div class="archive-grid">
@@ -109,19 +72,19 @@
         <% }) %>
       </div>
     <% } else if (!error) { %>
-      <p class="status">Keine Bilder für diese Auswahl.</p>
+      <p class="status">Keine Bilder verfügbar.</p>
     <% } %>
 
     <% if (prevPage || nextPage) { %>
       <nav class="pager" aria-label="Seitennavigation">
         <% if (prevPage) { %>
-          <a href="/webcam?page=<%= prevPage %><%= selectedDate ? '&date=' + selectedDate : '' %>">← Zurück</a>
+          <a href="/webcam?page=<%= prevPage %>">← Zurück</a>
         <% } else { %>
           <span class="disabled">← Zurück</span>
         <% } %>
         <span><%= page %> / <%= totalPages %></span>
         <% if (nextPage) { %>
-          <a href="/webcam?page=<%= nextPage %><%= selectedDate ? '&date=' + selectedDate : '' %>">Weiter →</a>
+          <a href="/webcam?page=<%= nextPage %>">Weiter →</a>
         <% } else { %>
           <span class="disabled">Weiter →</span>
         <% } %>
