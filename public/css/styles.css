@@ -879,6 +879,61 @@ a {
   .forecast-day {
     flex: none;
     width: auto;
+    gap: 10px;
+    padding: 18px 12px;
+    border-radius: var(--radius-md);
+  }
+
+  .forecast-weekday {
+    font-size: 14px;
+  }
+
+  .forecast-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .forecast-temps {
+    font-size: 16px;
+    gap: 7px;
+  }
+
+  .visual-grid {
+    gap: 12px;
+  }
+
+  .visual-card {
+    padding: 22px 24px;
+    border-radius: var(--radius);
+    gap: 6px;
+    min-height: 132px;
+  }
+
+  .visual-blob {
+    width: 120px;
+    height: 120px;
+  }
+
+  .metric-label {
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .metric-value {
+    font-size: 2.65rem;
+  }
+
+  .metric-value-md {
+    font-size: 2.65rem !important;
+  }
+
+  .visual-sub {
+    font-size: 15px;
+    margin-top: 2px;
+  }
+
+  .card-forecast .card-title {
+    font-size: 1.45rem;
   }
 
   .archive-grid {
