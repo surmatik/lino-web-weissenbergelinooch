@@ -1402,20 +1402,39 @@ a {
 
   .visual-card {
     min-height: 0;
-    padding: 8px 10px;
+    padding: 12px 14px;
   }
 
   .metric-label {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .metric-value,
   .metric-value-md {
-    font-size: 1.2rem !important;
+    font-size: 1.65rem !important;
   }
 
   .visual-sub {
-    font-size: 10px;
+    font-size: 13px;
+  }
+
+  .forecast-day {
+    flex: 0 0 96px;
+    gap: 8px;
+    padding: 14px 10px;
+  }
+
+  .forecast-weekday {
+    font-size: 13px;
+  }
+
+  .forecast-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .forecast-temps {
+    font-size: 15px;
   }
 }
 
