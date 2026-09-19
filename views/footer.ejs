@@ -4,7 +4,16 @@
 </footer>
 
 <nav class="mobile-dock" aria-label="Mobile Navigation">
-  <a href="/" class="dock-item<%= typeof active !== 'undefined' && active === 'live' ? ' is-active' : '' %>">Live</a>
-  <a href="/webcam" class="dock-item<%= typeof active !== 'undefined' && active === 'gallery' ? ' is-active' : '' %>">Galerie</a>
-  <a href="/#temp" class="dock-item">Wetter</a>
+  <a href="/" class="dock-item<%= typeof active !== 'undefined' && active === 'live' ? ' is-active' : '' %>">
+    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2" fill="currentColor"/><path d="M7 16.5h10a3 3 0 0 1 3 3v.5H4v-.5a3 3 0 0 1 3-3z" fill="currentColor"/></svg>
+    <span>Live</span>
+  </a>
+  <a href="/webcam" class="dock-item<%= typeof active !== 'undefined' && active === 'gallery' ? ' is-active' : '' %>">
+    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2.2" fill="currentColor"/><path d="M13 15l2.2-2.6a1 1 0 0 1 1.5 0L19 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Galerie</span>
+  </a>
+  <a href="/#temp" class="dock-item">
+    <svg class="dock-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a2 2 0 0 0-2 2v8.2a3.5 3.5 0 1 0 4 0V5a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Wetter</span>
+  </a>
 </nav>
