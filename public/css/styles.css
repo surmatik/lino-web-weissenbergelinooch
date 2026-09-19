@@ -951,75 +951,6 @@ a {
   color: var(--ink);
 }
 
-.wx-chart-sub {
-  margin: 14px 0 4px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(31, 48, 56, 0.08);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.wx-chart-wrap {
-  margin: 0 -2px -2px;
-  min-width: 0;
-}
-
-.wx-chart {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 140px;
-  overflow: visible;
-}
-
-.wx-chart-grid {
-  stroke: rgba(61, 111, 143, 0.14);
-  stroke-width: 1;
-  stroke-dasharray: 3 4;
-}
-
-.wx-chart-ylabel,
-.wx-chart-xlabel {
-  fill: var(--muted);
-  font-family: var(--font);
-  font-size: 8px;
-  font-weight: 600;
-}
-
-.wx-chart-xlabel {
-  font-variant-numeric: tabular-nums;
-}
-
-.wx-chart-area {
-  stroke: none;
-}
-
-.wx-chart-line {
-  stroke-width: 2.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.wx-chart-now-ring {
-  fill: rgba(255, 122, 69, 0.18);
-  stroke: none;
-}
-
-.wx-chart-now {
-  fill: var(--orange);
-  stroke: #fff;
-  stroke-width: 1.4;
-}
-
-.wx-chart-now-label {
-  fill: var(--ink);
-  font-family: var(--font);
-  font-size: 10px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 .wx-hourly {
   display: flex;
   gap: 6px;
@@ -1119,8 +1050,8 @@ a {
   grid-template-columns: 52px 26px 40px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 8px 0;
+  min-height: 52px;
+  padding: 6px 0;
   border-top: 1px solid rgba(31, 48, 56, 0.08);
   font-variant-numeric: tabular-nums;
 }
@@ -1161,7 +1092,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -1170,6 +1101,7 @@ a {
   font-weight: 700;
   font-size: 0.9rem;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .wx-day-temp-label {
@@ -1186,6 +1118,33 @@ a {
 
 .wx-day-high {
   color: #e06a2f;
+}
+
+.wx-day-spark {
+  display: block;
+  flex: 1 1 100px;
+  width: 100%;
+  max-width: 140px;
+  min-width: 96px;
+  height: 40px;
+  overflow: visible;
+}
+
+.wx-day-spark-line {
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wx-day-spark-area {
+  stroke: none;
+}
+
+.wx-day-spark-placeholder {
+  flex: 1 1 100px;
+  max-width: 140px;
+  min-width: 96px;
+  height: 40px;
 }
 
 .wx-facts {
@@ -1431,20 +1390,16 @@ a {
   .wx-day {
     grid-template-columns: 64px 28px 44px minmax(0, 1fr);
     gap: 10px;
-    min-height: 52px;
+    min-height: 56px;
   }
 
   .wx-day-temps {
-    gap: 12px;
+    gap: 10px;
   }
 
-  .wx-chart {
-    max-height: 156px;
-  }
-
-  .wx-chart-ylabel,
-  .wx-chart-xlabel {
-    font-size: 9px;
+  .wx-day-spark {
+    max-width: 140px;
+    height: 42px;
   }
 
   .wx-facts {
