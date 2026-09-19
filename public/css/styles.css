@@ -1292,6 +1292,10 @@ a {
 }
 
 @media (max-width: 860px) {
+  .site-header .nav {
+    display: none;
+  }
+
   .alpine-ridges {
     height: clamp(280px, 55vh, 460px);
     filter: drop-shadow(0 -12px 28px rgba(20, 55, 75, 0.35));
