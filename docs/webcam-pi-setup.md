@@ -35,9 +35,8 @@ DB table `webcam1` stores `filename` like `raw/2026/09/19/120000.jpg` plus `time
 
 | Age | Keep |
 |-----|------|
-| Last **48 hours** | Every 15‑minute frame |
-| **48h – 30 days** | **1 image per hour** |
-| Older than **30 days** | **1 image per day** (closest to 12:00), kept permanently |
+| **Current local calendar day** | Every 15‑minute frame |
+| **Older days** | **1 image per day** (closest to 12:00), kept permanently |
 
 When a raw file is deleted, the matching thumbnail and `webcam1` row are deleted too.
 

@@ -6,7 +6,7 @@ import logging
 import os
 import re
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta
+from datetime import datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -179,11 +179,3 @@ def iter_raw_images() -> list[tuple[str, Path, datetime]]:
         items.append((rel, path, stamp))
     items.sort(key=lambda row: row[2])
     return items
-
-
-def hours_ago(moment: datetime, hours: float) -> datetime:
-    return moment - timedelta(hours=hours)
-
-
-def days_ago(moment: datetime, days: float) -> datetime:
-    return moment - timedelta(days=days)

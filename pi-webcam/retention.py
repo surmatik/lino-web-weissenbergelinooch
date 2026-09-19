@@ -11,10 +11,8 @@ import psycopg2
 
 from common import (
     RAW_DIR,
-    days_ago,
     db_config,
     ensure_layout,
-    hours_ago,
     iter_raw_images,
     now_local,
     setup_logging,
@@ -22,9 +20,6 @@ from common import (
 )
 
 logger = setup_logging("retention")
-
-KEEP_FULL_HOURS = 48
-KEEP_HOURLY_DAYS = 30
 
 
 def delete_db_rows(filenames: list[str]) -> int:
@@ -84,31 +79,19 @@ def remove_files(rel_names: list[str]) -> tuple[int, int]:
 def choose_keepers(items: list[tuple[str, Path, datetime]], now: datetime) -> set[str]:
     """
     Policy:
-    - < 48h: keep all
-    - 48h–30d: keep 1 per hour (first image of that hour)
-    - > 30d: keep 1 per calendar day (prefer nearest to 12:00)
+    - Current local calendar day: keep all (15‑minute frames)
+    - Older days: keep 1 image per calendar day (prefer nearest to 12:00)
     """
-    full_cut = hours_ago(now, KEEP_FULL_HOURS)
-    hourly_cut = days_ago(now, KEEP_HOURLY_DAYS)
-
+    today = (now.year, now.month, now.day)
     keep: set[str] = set()
-    hourly_buckets: dict[tuple[int, int, int, int], list[tuple[str, datetime]]] = defaultdict(list)
     daily_buckets: dict[tuple[int, int, int], list[tuple[str, datetime]]] = defaultdict(list)
 
     for rel, _path, stamp in items:
-        if stamp >= full_cut:
+        day_key = (stamp.year, stamp.month, stamp.day)
+        if day_key == today:
             keep.add(rel)
             continue
-        if stamp >= hourly_cut:
-            key = (stamp.year, stamp.month, stamp.day, stamp.hour)
-            hourly_buckets[key].append((rel, stamp))
-            continue
-        key = (stamp.year, stamp.month, stamp.day)
-        daily_buckets[key].append((rel, stamp))
-
-    for _key, group in hourly_buckets.items():
-        group.sort(key=lambda row: row[1])
-        keep.add(group[0][0])
+        daily_buckets[day_key].append((rel, stamp))
 
     for _key, group in daily_buckets.items():
         # Prefer the capture closest to local noon.
