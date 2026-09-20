@@ -16,11 +16,21 @@ fi
 id -u "$APP_USER" >/dev/null
 usermod -aG video "$APP_USER"
 
-apt-get update
-apt-get install -y --no-install-recommends \
-  python3 python3-venv python3-pip \
-  fswebcam ffmpeg \
-  nginx
+if [[ "${SKIP_APT:-0}" != "1" ]]; then
+  apt-get update
+  apt-get install -y --no-install-recommends \
+    python3 python3-venv python3-pip \
+    fswebcam ffmpeg \
+    nginx
+else
+  echo "SKIP_APT=1 — not installing packages via apt"
+  for cmd in python3 fswebcam ffmpeg; do
+    command -v "$cmd" >/dev/null || {
+      echo "Missing required command: $cmd" >&2
+      exit 1
+    }
+  done
+fi
 
 mkdir -p "$INSTALL_DIR" "$DATA_DIR"/{raw,thumbs,logs}
 rsync -a --delete \
