@@ -16,21 +16,43 @@ fi
 id -u "$APP_USER" >/dev/null
 usermod -aG video "$APP_USER"
 
+apt_try_install() {
+  # Install one package at a time so a broken mirror for nginx/python
+  # does not block ffmpeg / capture dependencies.
+  local pkg="$1"
+  if dpkg -s "$pkg" >/dev/null 2>&1; then
+    echo "Already installed: $pkg"
+    return 0
+  fi
+  if apt-get install -y --no-install-recommends "$pkg"; then
+    return 0
+  fi
+  echo "WARNING: could not install $pkg (apt error) — continuing" >&2
+  return 0
+}
+
 if [[ "${SKIP_APT:-0}" != "1" ]]; then
   apt-get update
-  apt-get install -y --no-install-recommends \
-    python3 python3-venv python3-pip \
-    fswebcam ffmpeg \
-    nginx
+  # Core capture deps first (usually from raspberrypi.org / main, not security).
+  apt_try_install fswebcam
+  apt_try_install ffmpeg
+  apt_try_install python3
+  apt_try_install python3-pip
+  apt_try_install python3-venv
+  # Host nginx is optional (snippet only installed if present).
+  if [[ "${SKIP_NGINX_APT:-0}" != "1" ]]; then
+    apt_try_install nginx
+  fi
 else
   echo "SKIP_APT=1 — not installing packages via apt"
-  for cmd in python3 fswebcam ffmpeg; do
-    command -v "$cmd" >/dev/null || {
-      echo "Missing required command: $cmd" >&2
-      exit 1
-    }
-  done
 fi
+
+for cmd in python3 fswebcam ffmpeg; do
+  command -v "$cmd" >/dev/null || {
+    echo "Missing required command: $cmd" >&2
+    exit 1
+  }
+done
 
 mkdir -p "$INSTALL_DIR" "$DATA_DIR"/{raw,thumbs,logs}
 rsync -a --delete \
@@ -40,7 +62,11 @@ rsync -a --delete \
   --exclude '*.pyc' \
   "$REPO_SRC/" "$INSTALL_DIR/"
 
-python3 -m venv "$INSTALL_DIR/.venv"
+if ! python3 -m venv "$INSTALL_DIR/.venv"; then
+  echo "python3 -m venv failed — trying virtualenv via pip" >&2
+  python3 -m pip install --user virtualenv
+  python3 -m virtualenv "$INSTALL_DIR/.venv"
+fi
 "$INSTALL_DIR/.venv/bin/pip" install --upgrade pip
 "$INSTALL_DIR/.venv/bin/pip" install -r "$INSTALL_DIR/requirements.txt"
 
@@ -60,8 +86,14 @@ chmod 640 "$INSTALL_DIR/.env"
 
 install -m 644 "$INSTALL_DIR/systemd/"*.service /etc/systemd/system/
 install -m 644 "$INSTALL_DIR/systemd/"*.timer /etc/systemd/system/
-install -m 644 "$INSTALL_DIR/nginx/weissenberge-webcam.conf" \
-  /etc/nginx/snippets/weissenberge-webcam.conf
+
+if [[ -d /etc/nginx/snippets ]]; then
+  install -m 644 "$INSTALL_DIR/nginx/weissenberge-webcam.conf" \
+    /etc/nginx/snippets/weissenberge-webcam.conf
+  echo "Nginx snippet installed under /etc/nginx/snippets/"
+else
+  echo "No /etc/nginx/snippets — skipped host nginx snippet (ok if nginx is in Docker)."
+fi
 
 systemctl daemon-reload
 systemctl enable --now webcam-capture.timer
