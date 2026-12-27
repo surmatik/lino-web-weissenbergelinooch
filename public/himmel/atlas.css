@@ -30,7 +30,7 @@ nav .active,nav .active:hover{background:#f7f9fd;color:#172739;box-shadow:0 1px 
 aside{position:absolute;left:28px;top:109px;width:242px;padding:0 18px}
 section{padding:16px 0}
 .sun{--tint:var(--gold)}.moon{--tint:var(--ice)}
-section+section,details{border-top:1px solid var(--line)}
+section+section{border-top:1px solid var(--line)}
 .object{width:100%;justify-content:flex-start;gap:9px;padding:4px 0}
 .object b{font-size:16px}
 .object svg,.degrees{color:var(--tint)}
@@ -42,10 +42,6 @@ section+section,details{border-top:1px solid var(--line)}
 .events small{color:#c4d0db;font-size:12px}
 .events strong{font-size:24px;font-weight:550;letter-spacing:-.7px}
 .status{font-size:12px;color:var(--tint)}
-summary{cursor:pointer;padding:14px 0;font-size:13px}
-details label{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-details input{accent-color:currentColor}
-details label:nth-child(2){color:#8ef2cd}details label:nth-child(3){color:#ffd27b}details label:nth-child(4){color:#d6b4ff}
 #tools{position:absolute;right:28px;top:110px;display:grid;gap:10px;justify-items:center}
 #tools button{height:42px;width:42px;border-radius:14px;font-size:19px}
 #tools #north{width:62px;height:62px;border-radius:50%;position:relative}
@@ -97,8 +93,6 @@ aside{top:auto;bottom:calc(var(--timeline-height,146px) + max(6px,env(safe-area-
 section+section{border-top:0;border-left:1px solid var(--line);padding-left:11px!important}
 .object{gap:5px;padding:0}.object b{font-size:13px}.object svg{width:16px}.degrees{font-size:11px}.object .target{display:none}
 .events{gap:2px;margin:2px 0}.events small,.status{font-size:10px}.events strong{font-size:17px}
-summary{font-size:11px;padding:5px 0}
-details label{display:inline-flex;font-size:11px;gap:1px}
 }
 @media(max-height:610px) and (min-width:610px){
 nav{top:0;width:300px}nav svg{display:none}aside{top:72px;bottom:auto;width:295px;left:12px}

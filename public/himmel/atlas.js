@@ -13,7 +13,7 @@ const state={view:'home',focus:'sun',elevation:null,yaw:180,pitch:9,dist:1850,fo
 const palette={sun:'#ffce79',moon:'#a6ddff','03-21':'#8ef2cd','06-21':'#ffd27b','12-21':'#d6b4ff'};
 const names={sun:'Sonne',moon:'Mond'};
 let world,day,stamp,playing=false,following=false,frame,last,hit,detail=true,track=false,revision=0;
-const cache=new Map(),comparisons=new Map();
+const cache=new Map();
 let snapshot;
 const snowDate=form('de-CH',{day:'2-digit',month:'2-digit'});
 function updateSnow(){
@@ -193,28 +193,11 @@ async function load(date,how='keep'){
     }
     if(track)aim();
     notice.hidden=true;band();request();
-    for(const box of all('#compare input:checked'))compare(box);
   }catch{
     if(token!==revision)return;
     notice.textContent='Tagesdaten nicht verfügbar. Bitte erneut versuchen.';
     if(day)dateField.value=day.date;
   }
-}
-async function compare(box){
-  const key=box.value,year=day.date.slice(0,4);
-  comparisons.delete(key);request();
-  if(!box.checked){box.parentNode.style.opacity=1;return;}
-  // Keep the high summer track in the frame alongside the winter arc.
-  if(!comparisons.size&&!state.globe){
-    track=false;state.yaw=180;state.elevation=34;state.pitch=state.view==='home'?34:15;state.fov=101;request();
-  }
-  box.parentNode.style.opacity=.5;
-  box.parentNode.setAttribute('aria-busy','true');
-  try{
-    const data=await fetchDay(year+'-'+key);
-    if(box.checked&&day.date.startsWith(year))comparisons.set(key,data.sun);
-  }catch{box.checked=false;$('#hint').textContent='Vergleichstag nicht verfügbar.'}
-  finally{box.parentNode.style.opacity=1;box.parentNode.removeAttribute('aria-busy');request()}
 }
 function globe(enable){
   if(enable&&state.view!=='orbit')switchView('orbit');
@@ -369,7 +352,6 @@ function render(now){
   $('#time').textContent=displayTime();slider.value=Math.floor(stamp-day.start);slider.setAttribute('aria-valuetext',displayTime());
   $('#north svg').style.transform='rotate('+(-state.yaw)+'deg)';
   if(state.globe)sphere();
-  for(const [key,body] of comparisons)path(body,key);
   for(const key of ['sun','moon']){
     const b=day[key],a=bodies[key],lit=visible(b,stamp);
     const card=$('#'+key+'Card');
@@ -399,7 +381,6 @@ function render(now){
 function controls(){
   all('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
   all('[data-focus]').forEach(b=>b.onclick=()=>focus(b.dataset.focus));
-  all('#compare input').forEach(box=>box.onchange=()=>compare(box));
   $('#day').onchange=()=>load(dateField.value);
   for(const [k,offset] of [['prev',-1],['next',1]])$('#'+k).onclick=()=>load(new Date(Date.parse(day.date)+offset*86400000).toISOString().slice(0,10));
   $('#now').onclick=()=>load(today(),'now');

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0c1926">
 <title>Weissenberge · Himmel in 3D</title>
-<link rel="stylesheet" href="/himmel/atlas.css?v=simple4">
+<link rel="stylesheet" href="/himmel/atlas.css?v=simple5">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -52,11 +52,6 @@
 </section>
 <% } %>
 </div>
-<details id="compare"><summary>Jahreszeiten vergleichen</summary>
-<label><input type="checkbox" value="03-21">21. März</label>
-<label><input type="checkbox" value="06-21">21. Juni</label>
-<label><input type="checkbox" value="12-21">21. Dezember</label>
-</details>
 </div>
 </aside>
 <div id="tools">
@@ -87,7 +82,7 @@
  ['trails','Wanderwege','#c8a36c',true],
  ['roads','Strassen','#baa494',true],
  ['water','Gewässer','#78a5bf',true],
- ['clouds','Wolken in 3D','#b8cde0',false],
+ ['clouds','Wolken','#b8cde0',false],
  ['fog','Talnebel','#97aabc',false]
 ]) { %>
 <label><i style="background:<%=c%>"></i><%=title%><input type="checkbox" name="<%=key%>" <%=on?'checked':''%>></label>
@@ -118,5 +113,5 @@
 <p id="snowStatus"></p>
 <table hidden><thead><tr><th>Station</th><th>Höhe</th><th>Schnee</th><th>Zeit</th></tr></thead><tbody></tbody></table>
 </dialog>
-<script type="module" src="/himmel/atlas.js?v=simple4"></script>
+<script type="module" src="/himmel/atlas.js?v=simple5"></script>
 </body></html>
