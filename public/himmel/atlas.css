@@ -121,24 +121,24 @@ nav{top:0;width:300px}nav svg{display:none}aside{top:72px;bottom:auto;width:295p
   section{padding:10px 0}
 }
 #atlas.wide{background:radial-gradient(ellipse at 55% 44%,#1a3851,#071324 78%)}
+#info{max-width:min(560px,92vw);max-height:88dvh;overflow:auto}
 #info a{color:var(--ice)}
+#info .info-list{display:grid;gap:10px;margin-top:12px}
+#info .info-card{padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#0a162780}
+#info .info-card h3{margin:0 0 6px;font-size:13px;color:var(--ice);letter-spacing:.3px}
+#info .info-card p{margin:4px 0;font-size:12.5px;line-height:1.45;color:#d4dfed}
+#info #snowStatus{margin-top:8px;color:var(--ice);font-size:12px}
+#info table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+#info :is(th,td){text-align:right;padding:5px 0;border-bottom:1px solid var(--line)}
+#info :is(th,td):first-child{text-align:left}
+#info td:nth-child(3){color:var(--ice);font-weight:bold}
 
 @media(max-height:715px) and (max-width:609px){
 #tools{gap:3px;top:111px}
 #panel{max-height:37vh;overflow:auto}
 }
-#snow{pointer-events:auto;padding:3px 8px;background:#0b1729cf;border:1px solid var(--line);color:var(--ice);font-size:max(11px,1em)}
-#snow:hover{background:#24425f}
-#snowInfo{width:420px;padding:18px;max-height:90dvh;overflow:auto}
-#snowInfo form button{float:right;width:30px;font-size:22px}
-#snowInfo a{color:var(--ice)}
-#snowInfo table{width:100%;border-collapse:collapse;font-size:13px}
-#snowInfo :is(th,td){text-align:right;padding:6px 0;border-bottom:1px solid var(--line)}
-#snowInfo :is(th,td):first-child{text-align:left}
-#snowInfo td:nth-child(3){color:var(--ice);font-weight:bold}
-#snowInfo p:last-child{font-size:12px;margin-bottom:0}
 @media(max-width:570px),(max-height:610px){footer span{display:none}footer{display:flex}}
-@media(max-width:380px){#snowInfo table{font-size:11px}#snowInfo{padding:12px}}
+@media(max-width:380px){#info table{font-size:11px}#info{padding:14px}}
 #expandTimes{display:none}
 @media(max-width:1060px){nav button{padding:9px 8px}nav svg{display:none}}
 @media(max-width:880px){nav button{font-size:12px;padding:9px 6px}}

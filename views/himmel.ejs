@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0c1926">
 <title>Weissenberge · Himmel in 3D</title>
-<link rel="stylesheet" href="/himmel/atlas.css?v=simple2">
+<link rel="stylesheet" href="/himmel/atlas.css?v=simple3">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -26,8 +26,8 @@
 <header>
 <a class="identity" aria-label="Zurück zur Webcam" title="Zurück zur Webcam" href="/" style="color:inherit;text-decoration:none"><svg><use href="#peak"/></svg><div><strong>Weissenberge</strong><small>HIMMEL IN 3D</small></div></a>
 <nav class="glass" aria-label="Perspektive">
-<button data-view="home"><svg><use href="#house"/></svg>Vom Haus</button>
-<button class="active" data-view="orbit"><svg><use href="#orbit"/></svg>Übersicht</button>
+<button class="active" data-view="home"><svg><use href="#house"/></svg>Vom Haus</button>
+<button data-view="orbit"><svg><use href="#orbit"/></svg>Übersicht</button>
 <button id="whole" aria-pressed="false" title="Sonnen- und Mondbahn des ganzen Tages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9" transform="rotate(32 12 12)"/><path d="M3 10q7 7 18 4"/></svg>Tagesbahnen</button>
 <button data-view="tech"><svg><use href="#ruler"/></svg>Technik</button>
 </nav>
@@ -78,7 +78,7 @@
 </div>
 <div class="actions"><button id="now">Jetzt</button></div>
 </div>
-<footer><span>Weissenberge GL · 1’342 m ü. M.</span><button id="snow" aria-haspopup="dialog">Schnee · Saison</button><a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d-raster" target="_blank" rel="noopener">Geodaten © swisstopo</a></footer>
+<footer><span>Weissenberge GL · 1’342 m ü. M.</span><a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d-raster" target="_blank" rel="noopener">Geodaten © swisstopo</a></footer>
 </div>
 <div role="status" id="loading">Berglandschaft wird aufgebaut …</div>
 </main>
@@ -99,28 +99,31 @@
 <p id="mapStatus">Karte und Gipfel © <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
 <form method="dialog"><button class="done">Fertig</button></form>
 </dialog>
-<dialog id="snowInfo">
-<form method="dialog"><button aria-label="Schliessen">×</button></form>
-<h2>Schnee in der Region</h2>
+<dialog id="info"><button id="close" aria-label="Schliessen">×</button><h2>Datenquellen &amp; Berechnung</h2>
+<div class="info-list">
+<section class="info-card">
+<h3>Gelände, Gebäude &amp; Karte</h3>
+<p><strong>Quellen:</strong> <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> · swissALTI3D (2 m), swissSURFACE3D (0,5 m), <a href="https://www.swisstopo.admin.ch/de/landschaftmodell-swissbuildings3d-3-0-beta" target="_blank" rel="noopener">swissBUILDINGS3D 3.0 Beta</a>, swissTLM3D &amp; swissNAMES3D 2026.</p>
+<p><strong>Berechnung:</strong> 3D-Relief mit Gebäuden im Umkreis von 2 km. Für den sichtbaren Horizont werden 7’200 Richtungen (0,05°) bis 24 km ausgewertet (ab 50 m inkl. Bewuchs und Bauten).</p>
+</section>
+<section class="info-card">
+<h3>Sonne, Mond &amp; Sterne</h3>
+<p><strong>Quellen:</strong> PyEphem (Tagesdaten) · 8’785 Sterne aus dem <a href="https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239" target="_blank" rel="noopener">Hipparcos-Katalog</a> (ESA 1997, CDS/VizieR).</p>
+<p><strong>Berechnung:</strong> Topozentrische Bahnen in Schweizer Zeit (inkl. Lichtbrechung bei 0 °C und Standarddruck). 49 Schnitte durch die Scheibe gegen das Bergprofil bestimmen auf 1 s genau den ersten und letzten sichtbaren Rand.</p>
+</section>
+<section class="info-card">
+<h3>Wolken &amp; Talnebel</h3>
+<p><strong>Quelle:</strong> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
+<p><strong>Berechnung:</strong> Stündliche Bewölkung (tief, mittel, hoch), geschätzte Wolkenuntergrenze aus Temperatur und Taupunkt sowie Nebel aus Wettercode und Sichtweite.</p>
+</section>
+<section class="info-card">
+<h3>Schnee in der Region</h3>
+<p><strong>Quellen:</strong> <a href="https://www.slf.ch/" target="_blank" rel="noopener">WSL-Institut für Schnee- und Lawinenforschung SLF</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) und <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a>.</p>
+<p><strong>Berechnung:</strong> Täglicher Abruf um 09:15 Uhr Schweizer Zeit (Median der letzten bis zu 3 Werte bei automatischen Stationen). Daraus wird die Schneefläche nach Höhe und Hangneigung geschätzt; andere Tage zeigen eine saisonale Simulation.</p>
 <p id="snowStatus"></p>
 <table hidden><thead><tr><th>Station</th><th>Höhe</th><th>Schnee</th><th>Zeit</th></tr></thead><tbody></tbody></table>
-<p>Die weissen Flächen sind eine Schätzung. In höheren Lagen und an Nordhängen bleibt eher Schnee liegen. An steilen Felswänden ist weniger Schnee zu sehen. Am Haus wird keine Schneehöhe gemessen.</p>
-<p>Einmal täglich um 09:15 Uhr · Schweizer Zeit. Bei automatischen Stationen verwenden wir den Median der letzten bis zu drei Werte. Die Zeit gehört zur letzten Messung.</p>
-<p>Quellen · <a href="https://www.slf.ch/" target="_blank" rel="noopener">WSL-Institut für Schnee- und Lawinenforschung SLF</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) und <a href="https://www.meteoschweiz.admin.ch/" target="_blank" rel="noopener">MeteoSchweiz</a></p>
+</section>
+</div>
 </dialog>
-<dialog id="info"><button id="close" aria-label="Schliessen">×</button><h2>Den Himmel erkunden</h2>
-<p>Unter «Ebenen» kannst du Bergnamen einblenden. Jede Markierung zeigt die Gipfelhöhe und die horizontale Luftlinie vom Haus aus. Beim Drehen und Zoomen ändert sich die Auswahl. Wege und Gewässer sind verbreitert. Kartendaten © swisstopo, swissTLM3D und swissNAMES3D 2026.</p>
-<p>Berg- und Gebäudeschatten folgen der Sonne. Wolken und Nebel sind räumliche Schätzungen.</p>
-<p id="starStatus">8’785 Sterne aus dem <a href="https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239" target="_blank" rel="noopener">Hipparcos-Katalog</a> (ESA 1997, CDS/VizieR). Für den Nachthimmel «Vom Haus» oder «Übersicht» wählen und nach oben schauen.</p>
-
-<p>Die Ansicht startet mit der aktuellen Schweizer Uhrzeit und läuft mit. Nach einer manuellen Auswahl kehrst du mit «Jetzt» zur aktuellen Zeit zurück. Ziehe zum Drehen und zoome mit zwei Fingern oder dem Mausrad.</p>
-<p>Ziehe in der Übersicht nach unten, um nach oben zu schauen. Auf dem Smartphone öffnet ein Tipp auf die Zeitleiste mit den Auf- und Untergängen die Details. Tippe auf Sonne oder Mond, um sie zu verfolgen. Unter dem Horizont zeigt die Übersicht stattdessen den höchsten Punkt der Tagesbahn mit Uhrzeit. Die Auf- und Untergangszeiten springen zum ersten oder letzten sichtbaren Rand am Tageshorizont. Die farbigen Streifen unten markieren die Sichtbarkeit.</p>
-<p>Wähle oben «Tagesbahnen», um Sonne und Mond gemeinsam zu sehen. Die Kugel zeigt den Schweizer Kalendertag von 00:00 bis Mitternacht. Beim Mond liegen Anfang und Ende meist auseinander, da er nach 24 Stunden an einer anderen Stelle steht. Durchgezogene Linien zeigen freie Sicht vom Haus, gestrichelte Abschnitte liegen hinter dem Gelände oder unter dem Horizont. Ziehe, um die Kugel zu drehen. Mit + und −, dem Mausrad oder zwei Fingern zoomst du innerhalb der Ansicht. Nach dem Vergrössern verschiebst du den Ausschnitt mit zwei Fingern, mit gedrückter rechter Maustaste oder mit Umschalt + Ziehen.</p>
-<p>Die Ansicht lädt automatisch die Dach- und Fassadenmodelle im Umkreis von 2 km. Vom Haus aus bleibt das eigene Gebäude ausgeblendet. Die Darstellung ändert die berechneten Zeiten nicht.</p>
-<p>In der Technikansicht zeigt der Strahl die Richtung zum Mittelpunkt. Tippe auf die markierte Sichtkante für Entfernung und Höhe. Grün bedeutet frei, Orange Bewuchs oder Bauten, Rot Gelände. Ein schmaler Rand kann schon vor dem Mittelpunkt sichtbar sein.</p>
-<p>Die Berechnung nutzt 7’200 Richtungen bis 24 km. Bäume und Gebäude zählen ab 50 m. Das 3D-Gelände ist vereinfacht, die Baumgruppen und die Hausmarkierung sind symbolisch. Bahnen und Himmelskörper sind zur Orientierung vergrössert. Wolken und Lücken zwischen Ästen fliessen nicht in die Auf- und Untergangszeiten ein.</p>
-<p><strong>Schnee</strong> · Tippe unten auf «Schnee» für Messwerte und Quellen. Für heute schätzen wir die Schneeflächen aus regionalen Messungen. Andere Tage zeigen eine saisonale Simulation.</p>
-<p>swissALTI3D · swissSURFACE3D Raster · <a href="https://www.swisstopo.admin.ch/de/landschaftmodell-swissbuildings3d-3-0-beta" target="_blank" rel="noopener">swissBUILDINGS3D 3.0 Beta</a> · PyEphem</p>
-</dialog>
-<script type="module" src="/himmel/atlas.js?v=simple2"></script>
+<script type="module" src="/himmel/atlas.js?v=simple3"></script>
 </body></html>

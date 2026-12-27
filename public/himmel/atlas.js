@@ -9,7 +9,7 @@ const calendar=form('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit'});
 const title=form('de-CH',{day:'numeric',month:'short',year:'numeric'});
 const time=t=>clock.format(t*1000),today=()=>calendar.format(Date.now());
 const deg=v=>v.toFixed(1).replace('.',',')+'°', clamp=(n,l,h)=>Math.max(l,Math.min(n,h));
-const state={view:'orbit',focus:'sun',elevation:null,yaw:180,pitch:15,dist:1850,fov:62,w:0,h:0};
+const state={view:'home',focus:'sun',elevation:null,yaw:180,pitch:9,dist:1850,fov:62,w:0,h:0};
 const palette={sun:'#ffce79',moon:'#a6ddff','03-21':'#8ef2cd','06-21':'#ffd27b','12-21':'#d6b4ff'};
 const names={sun:'Sonne',moon:'Mond'};
 let world,day,stamp,playing=false,following=false,frame,last,hit,detail=true,track=false,revision=0;
@@ -21,7 +21,7 @@ function updateSnow(){
   const date=Date.parse(snapshot?.updated), age=Date.now()-date;
   const current=day.date===today(), usable=current&&age>=0&&age<72*3600000;
   state.snow=usable?snapshot.curve:null;
-  const table=$('#snowInfo table'),body=table.tBodies[0];
+  const table=$('#info table'),body=table.tBodies[0];
   table.hidden=!usable;
   body.replaceChildren();
   let label='Saison',status=current?'Keine ausreichend aktuellen Messdaten verfügbar.':'Für andere Tage gibt es keine Messwerte in dieser Ansicht.';
@@ -36,7 +36,6 @@ function updateSnow(){
       }
     }
   }else status+=' Die Ansicht zeigt eine saisonale Simulation nach Monat und Höhe.';
-  $('#snow').textContent='Schnee · '+label;
   $('#snowStatus').textContent=status;
   request();
 }
@@ -52,7 +51,6 @@ async function fetchSnow(){
   }catch{/* Keep the last usable snapshot on network errors. */}
   updateSnow();
 }
-$('#snow').onclick=()=>$('#snowInfo').showModal();
 fetchSnow();
 // Refresh the local copy after the morning job, including on long-running displays.
 let lastMorning=today();
