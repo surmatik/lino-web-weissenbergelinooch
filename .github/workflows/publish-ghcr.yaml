@@ -13,11 +13,10 @@ jobs:
   build_and_publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Bei GHCR anmelden
         run: echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u surmatik --password-stdin
-
       - name: Bild erstellen
         run: docker build . --tag ghcr.io/surmatik/webseite-weissenberge:latest
 
