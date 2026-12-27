@@ -1,6 +1,6 @@
 import {summits} from './peaks.js?v=simple4';
 import {setup} from './layers.js?v=simple2';
-import {terrain,direction} from './land.js?v=peaks1';
+import {terrain,direction} from './land.js?v=peaks2';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const screen=$('#overlay'),ctx=screen.getContext('2d'),slider=$('#slider'),dateField=$('#day'),notice=$('#loading');
 const zone='Europe/Zurich', form=(locale,options)=>new Intl.DateTimeFormat(locale,{timeZone:zone,...options});

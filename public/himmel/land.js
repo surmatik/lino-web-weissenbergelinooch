@@ -1,4 +1,4 @@
-import {lighting} from './relief-light.js?v=peaks1';
+import {lighting} from './relief-light.js?v=peaks2';
 import {stars} from './stars.js';
 import {atmosphere} from './air.js';
 import * as T from './three.module.min.js';

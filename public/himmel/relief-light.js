@@ -40,9 +40,9 @@ export function lighting(scene,renderer,sun,land,request){
         vec2 m=groundXZ/1350.;
         vec2 uvMap=.5+.5*sign(m)*log(abs(m)+sqrt(1.+m*m))/asinh(16500./1350.);
         vec3 routes=texture2D(ways,uvMap).rgb*mask;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.095,.29,.43),.58*smoothstep(.13,.94,routes.b));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.33,.51),.72*smoothstep(.11,.86,routes.b));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.175,.14,.12),smoothstep(.09,.76,routes.r));
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.61,.32,.085),.56*smoothstep(.14,.94,routes.g));`);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.36,.09),.70*smoothstep(.11,.86,routes.g));`);
     };
   }
   scene.traverse(o=>{if(o.material?.isMeshLambertMaterial)prepare(o.material,o===land)});
