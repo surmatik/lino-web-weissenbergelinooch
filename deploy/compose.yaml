@@ -1,0 +1,73 @@
+name: weissenberge
+services:
+  web:
+    image: ${WEB_IMAGE:-weissenberge-web:local}
+    build:
+      context: ..
+    network_mode: host
+    restart: unless-stopped
+    env_file:
+      - ${WB_ROOT:-/opt/weissenberge-web}/runtime.env
+    environment:
+      HOST: 127.0.0.1
+      PORT: "13003"
+      TZ: UTC
+      WEBCAM_BASE_URL: /webcam-bilder
+      WEBCAM_METADATA_BASE_URL: http://127.0.0.1:13002/webcam-bilder
+      HIDE_LIVE_WEATHER: "1"
+      SKY_DATA_DIR: /sky
+      WEATHER_SENSOR_FILE: /weather-sensor/temperature.json
+      WEBCAM_GALLERY_INDEX: /config/gallery-legacy.json
+    volumes:
+      - ${WB_ROOT:-/opt/weissenberge-web}/sky/days:/sky:ro
+      - ${WB_WEATHER:-/opt/docker/homeassistant/config/weissenberge/public-weather}:/weather-sensor:ro
+      - type: bind
+        source: ${WB_ROOT:-/opt/weissenberge-web}/gallery-legacy.json
+        target: /config/gallery-legacy.json
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:13003/himmel').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+  calendar:
+    image: weissenberge-calendar:2
+    build:
+      context: ../astronomy
+      dockerfile: Calendar.Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.85
+    mem_limit: 180m
+    volumes:
+      - type: bind
+        source: ${WB_ROOT:-/opt/weissenberge-web}/sky/profile.json
+        target: /input/profile.json
+        read_only: true
+        bind:
+          create_host_path: false
+  cache:
+    image: nginx:stable-alpine
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      CACHE_IP: ${CACHE_IP:-127.0.0.1}
+      PI_HOST: ${PI_HOST:-lino-home-weissenberge-pi-webcam-01}
+      NGINX_ENVSUBST_FILTER: "^(CACHE_IP|PI_HOST)$"
+    volumes:
+      - ./webcam-cache.conf:/etc/nginx/templates/default.conf.template:ro
+      - images:/var/cache/nginx/webcam
+volumes:
+  images:
+    name: weissenberge-image-cache

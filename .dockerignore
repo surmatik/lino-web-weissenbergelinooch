@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!app.js
+!database/
+!database/db.js
+!lib/
+!lib/*.js
+!public/
+!public/**
+!views/
+!views/*.ejs
+**/.env*
+**/*.pem
+**/*.key
+**/__pycache__

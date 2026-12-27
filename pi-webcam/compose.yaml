@@ -1,0 +1,12 @@
+name: weissenberge-pi
+services:
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "${PI_BIND:-127.0.0.1}:8081:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/weissenberge-webcam.conf:/etc/nginx/webcam.conf:ro
+      - /var/lib/webcam:/var/lib/webcam:ro
+      - ${LEGACY_WEB_ROOT:-./legacy}:/usr/share/nginx/html:ro

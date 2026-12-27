@@ -34,6 +34,7 @@ apt_try_install() {
 if [[ "${SKIP_APT:-0}" != "1" ]]; then
   apt-get update
   # Core capture deps first (usually from raspberrypi.org / main, not security).
+  apt_try_install rsync
   apt_try_install fswebcam
   apt_try_install ffmpeg
   apt_try_install python3
@@ -47,7 +48,7 @@ else
   echo "SKIP_APT=1 — not installing packages via apt"
 fi
 
-for cmd in python3 fswebcam ffmpeg; do
+for cmd in python3 fswebcam ffmpeg rsync; do
   command -v "$cmd" >/dev/null || {
     echo "Missing required command: $cmd" >&2
     exit 1
@@ -55,7 +56,8 @@ for cmd in python3 fswebcam ffmpeg; do
 done
 
 mkdir -p "$INSTALL_DIR" "$DATA_DIR"/{raw,thumbs,logs}
-rsync -a --delete \
+rsync -a \
+  --exclude 'legacy' \
   --exclude '.venv' \
   --exclude '.env' \
   --exclude '__pycache__' \
@@ -70,7 +72,9 @@ fi
 "$INSTALL_DIR/.venv/bin/pip" install --upgrade pip
 "$INSTALL_DIR/.venv/bin/pip" install -r "$INSTALL_DIR/requirements.txt"
 
+new_config=0
 if [[ ! -f "$INSTALL_DIR/.env" ]]; then
+  new_config=1
   cp "$INSTALL_DIR/.env.example" "$INSTALL_DIR/.env"
   echo "Created $INSTALL_DIR/.env — edit DB credentials before enabling timers."
 fi
@@ -96,8 +100,11 @@ else
 fi
 
 systemctl daemon-reload
-systemctl enable --now webcam-capture.timer
-systemctl enable --now webcam-retention.timer
+if [[ "$new_config" == 1 ]] || grep -Eq '^DB_PASSWORD=(change-me)?$' "$INSTALL_DIR/.env"; then
+  echo "Configure .env first, then run systemctl enable --now webcam-capture.timer webcam-retention.timer"
+else
+  systemctl enable --now webcam-capture.timer webcam-retention.timer
+fi
 
 echo
 echo "Installed."
