@@ -55,7 +55,7 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/surmatik/webseite-weissenberge
+      IMAGE: ghcr.io/surmatik/lino-web-weissenbergelinooch
     steps:
       - uses: actions/checkout@v7
         with:

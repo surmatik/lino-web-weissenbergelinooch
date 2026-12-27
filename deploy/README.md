@@ -80,7 +80,9 @@ docker compose ps
 ./check.sh
 ```
 
-Für ein bereits veröffentlichtes Webimage `WEB_IMAGE=ghcr.io/surmatik/webseite-weissenberge:sha-<vollständige-commit-id>` in `deploy/.env` setzen und anstelle von `docker compose build web` den Befehl `docker compose pull web` verwenden. Der Kalender wird separat aus dem Checkout gebaut. GitHub Actions veröffentlicht das Webimage und verändert keine laufenden Dienste.
+Neue Builds verwenden den Paketnamen `ghcr.io/surmatik/lino-web-weissenbergelinooch`. Ein vorhandener Verweis auf `webseite-weissenberge` folgt den neuen Builds erst nach einer expliziten Umstellung.
+
+Für ein bereits veröffentlichtes Webimage `WEB_IMAGE=ghcr.io/surmatik/lino-web-weissenbergelinooch:sha-<vollständige-commit-id>` in `deploy/.env` setzen und anstelle von `docker compose build web` den Befehl `docker compose pull web` verwenden. Der Kalender wird separat aus dem Checkout gebaut. GitHub Actions veröffentlicht das Webimage und verändert keine laufenden Dienste.
 
 ## 5. Update und Rückkehr
 
