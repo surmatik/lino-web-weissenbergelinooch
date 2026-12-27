@@ -27,7 +27,7 @@ nav .active,nav .active:hover{background:#f7f9fd;color:#172739;box-shadow:0 1px 
 .date label{position:relative;text-align:center;font-weight:600;min-width:122px}
 #day{position:absolute;inset:0;opacity:0;width:100%}
 #day::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0}
-aside,#analysis{position:absolute;left:28px;top:109px;width:242px;padding:0 18px}
+aside{position:absolute;left:28px;top:109px;width:242px;padding:0 18px}
 section{padding:16px 0}
 .sun{--tint:var(--gold)}.moon{--tint:var(--ice)}
 section+section,details{border-top:1px solid var(--line)}
@@ -52,9 +52,6 @@ details label:nth-child(2){color:#8ef2cd}details label:nth-child(3){color:#ffd27
 #north span{position:absolute;top:4px;font-size:11px;font-weight:bold}
 #north svg{width:24px;height:31px}
 .stack button+button{border-top:1px solid var(--line)}
-#analysis{left:auto;right:107px;padding:13px 18px;font-size:13px;line-height:1.8}
-#analysis b{display:block;font-size:15px}
-#analysis div{display:flex;justify-content:space-between;gap:6px}
 #bottom{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(1150px,94%);pointer-events:none}
 #hint{text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 4px black;margin-bottom:14px}
 .timeline{padding:18px 24px;gap:24px;pointer-events:auto;border-radius:22px}
@@ -102,12 +99,10 @@ section+section{border-top:0;border-left:1px solid var(--line);padding-left:11px
 .events{gap:2px;margin:2px 0}.events small,.status{font-size:10px}.events strong{font-size:17px}
 summary{font-size:11px;padding:5px 0}
 details label{display:inline-flex;font-size:11px;gap:1px}
-#analysis{top:116px;left:10px;width:180px;padding:8px 12px;font-size:11px;line-height:1.55}
-#analysis b{font-size:12px}
 }
 @media(max-height:610px) and (min-width:610px){
 nav{top:0;width:300px}nav svg{display:none}aside{top:72px;bottom:auto;width:295px;left:12px}
-#tools{top:65px;display:flex}#analysis{left:auto;right:15px;top:120px}
+#tools{top:65px;display:flex}
 .timeline{display:flex}.rail{height:47px}footer{display:none}#tools .stack{display:flex}
 }
 @media(max-width:370px){.identity svg,nav svg{display:none}.identity strong{font-size:15px}.date label{min-width:91px}}
@@ -121,13 +116,12 @@ nav{top:0;width:300px}nav svg{display:none}aside{top:72px;bottom:auto;width:295p
   section{padding:10px 0}
 }
 #atlas.wide{background:radial-gradient(ellipse at 55% 44%,#1a3851,#071324 78%)}
-#info{max-width:min(560px,92vw);max-height:88dvh;overflow:auto}
+#info{max-width:min(540px,92vw);max-height:88dvh;overflow:auto}
 #info a{color:var(--ice)}
-#info .info-list{display:grid;gap:10px;margin-top:12px}
-#info .info-card{padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:#0a162780}
-#info .info-card h3{margin:0 0 6px;font-size:13px;color:var(--ice);letter-spacing:.3px}
-#info .info-card p{margin:4px 0;font-size:12.5px;line-height:1.45;color:#d4dfed}
-#info #snowStatus{margin-top:8px;color:var(--ice);font-size:12px}
+#info .info-intro{margin:10px 0 14px;font-size:13px;line-height:1.5;color:#d4dfed}
+#info h3{margin:14px 0 6px;font-size:13px;color:var(--ice);letter-spacing:.3px}
+#info ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:12.5px;line-height:1.45;color:#d4dfed}
+#info #snowStatus{margin-top:12px;color:var(--ice);font-size:12px}
 #info table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
 #info :is(th,td){text-align:right;padding:5px 0;border-bottom:1px solid var(--line)}
 #info :is(th,td):first-child{text-align:left}

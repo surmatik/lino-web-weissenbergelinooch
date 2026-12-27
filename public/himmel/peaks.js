@@ -31,7 +31,7 @@ export function summits(ctx,request){
       }
       key=pose;
     }
-    const blocked=Array.from(document.querySelectorAll('header,nav,#panel,#analysis:not([hidden]),#tools,#bottom'),el=>el.getBoundingClientRect());
+    const blocked=Array.from(document.querySelectorAll('header,nav,#panel,#tools,#bottom'),el=>el.getBoundingClientRect());
     for(const body of Object.values(bodies)){
       const p=world.projectSky(body[0],body[1]);
       if(p)blocked.push({left:p[0]-24,right:p[0]+24,top:p[1]-44,bottom:p[1]+22});

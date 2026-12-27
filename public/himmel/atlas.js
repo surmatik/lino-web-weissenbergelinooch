@@ -1,4 +1,4 @@
-import {summits} from './peaks.js?v=simple2';
+import {summits} from './peaks.js?v=simple4';
 import {setup} from './layers.js?v=simple2';
 import {terrain,direction} from './land.js?v=peaks1';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
@@ -102,10 +102,7 @@ function aim(){
   }
   state.yaw=az;
   if(state.view==='home')state.pitch=clamp(alt,-5,82);
-  else if(state.view==='tech'){
-    state.yaw=az-(state.w<760?26:52);
-    state.pitch=24;state.dist=clamp(world.ridge(az).d*1.85,480,14000);
-  }else{
+  else{
     // Frame the upper arc together with the mountain skyline.
     const portrait=state.w<760&&state.h>610;
     state.elevation=clamp(alt*(portrait?.68:.56),0,89);
@@ -118,7 +115,6 @@ function reset(){
   const mobile=innerWidth<760&&innerHeight>610;
   Object.assign(state,{elevation:null,yaw:mobile?198:179,pitch:mobile?10:15,dist:1850,fov:mobile?88:68});
   if(state.view==='home')state.pitch=9;
-  if(state.view==='tech'){track=true;aim()}
   request();
 }
 function focus(key){
@@ -129,7 +125,6 @@ function focus(key){
 function switchView(view){
   state.view=view;
   all('[data-view]').forEach(el=>el.classList.toggle('active',el.dataset.view===view));
-  $('#analysis').hidden=view!=='tech';
   reset();
 }
 function band(){
@@ -211,7 +206,6 @@ async function compare(box){
   if(!box.checked){box.parentNode.style.opacity=1;return;}
   // Keep the high summer track in the frame alongside the winter arc.
   if(!comparisons.size&&!state.globe){
-    if(state.view==='tech')switchView('home');
     track=false;state.yaw=180;state.elevation=34;state.pitch=state.view==='home'?34:15;state.fov=101;request();
   }
   box.parentNode.style.opacity=.5;
@@ -355,29 +349,7 @@ function orb(key,p,lit,illumination){
     }
   }
   ctx.restore();
-  if(state.view!=='tech')tag(names[key]+'  '+displayTime(),x,y-34,palette[key]);
-}
-function technique(key,vec){
-  const [az,alt]=vec, ridge=world.ridge(az);
-  const clear=alt>ridge.alt,trees=!clear&&alt>ridge.ground;
-  const color=clear?'#60f0a0':trees?'#ffaf56':'#ff786e';
-  const partial=!clear&&visible(day[key],stamp);
-  const title=partial?'Rand sichtbar':clear?'Freie Sicht':trees?'Bewuchs / Bauten':'Gelände verdeckt';
-  const origin=point(0,0,0),edge=point(az,ridge.alt,ridge.d/Math.cos(ridge.alt*Math.PI/180));
-  const end=point(az,alt,Math.min(state.dist*1.1,21000));
-  ctx.save();ctx.lineWidth=2.5;ctx.strokeStyle=color;
-  if(origin&&end){
-    ctx.beginPath();ctx.moveTo(...origin);ctx.lineTo(...end);ctx.stroke();
-  }
-  if(origin&&edge){
-    ctx.setLineDash([5,4]);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(...origin);ctx.lineTo(...edge);ctx.stroke();
-    dot(edge,6,'#fff');dot(edge,4,color);tag('Sichtkante',edge[0],edge[1]-23);
-    hit=edge;
-  }
-  ctx.restore();
-  const info=$('#analysis');
-  info.innerHTML='<b style="color:'+color+'">'+names[key]+' · '+title+'</b>'+
-    [['Azimut',deg(az)],['Mittelpunkt',deg(alt)],['Sichtkante',deg(ridge.alt)],...(detail?[['Entfernung',Math.round(ridge.d).toLocaleString('de-CH')+' m'],['Höhe ü. M.',Math.round(ridge.z).toLocaleString('de-CH')+' m']]:[])].map(([a,b])=>'<div>'+a+'<span>'+b+'</span></div>').join('');
+  tag(names[key]+'  '+displayTime(),x,y-34,palette[key]);
 }
 function displayTime(){return time(Math.min(day.end-1,stamp+(following?0:30)))}
 function request(){if(!frame)frame=requestAnimationFrame(render)}
@@ -415,7 +387,6 @@ function render(now){
   }
   if(state.layers.peaks)drawPeaks(world,state,bodies);
   hit=null;
-  if(state.view==='tech')technique(state.focus,bodies[state.focus]);
   if(state.view!=='home'){
     const orig=point(0,0,0);
     if(orig){
