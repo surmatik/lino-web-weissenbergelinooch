@@ -10,7 +10,6 @@ export const direction=(az,alt)=>new T.Vector3(Math.sin(az*rad)*Math.cos(alt*rad
 const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 export function terrain(buffer,container,request){
   const axis=new Float32Array(buffer,0,size),elev=new Uint16Array(buffer,4*size,n),forest=new Uint8Array(buffer,4*size+2*n,n);
-  const profile=new Uint16Array(buffer.slice(4*size+3*n));
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(65,1,.25,62000);
   const wide=new T.OrthographicCamera(-1,1,1,-1,1,62000);
   let active=camera,showVillage,disc;
@@ -159,7 +158,7 @@ export function terrain(buffer,container,request){
     const gaze=direction(yaw,home?pitch:-tilt);
     if(home)camera.position.set(0,0,0);
     else camera.position.copy(gaze).multiplyScalar(-dist);
-    const offset=home?0:state.buildings&&view==='orbit'&&dist<600?(w<760&&h>610?-6:3):(w<760&&h>610?10:view==='tech'?9:13);
+    const offset=home?0:state.buildings&&view==='orbit'&&dist<600?(w<760&&h>610?-6:3):(w<760&&h>610?10:13);
     // Only the camera position must clear the terrain. Looking up is independent.
     const elevation=view==='orbit' && state.elevation!=null ? state.elevation : home?pitch:-tilt+offset;
     camera.lookAt(camera.position.clone().add(direction(yaw,elevation)));
@@ -222,10 +221,6 @@ export function terrain(buffer,container,request){
       }
     },
     draw,resize(w,h,ratio){renderer.setPixelRatio(ratio);renderer.setSize(w,h)},
-    ridge(az){
-      const k=(Math.round((az+360)*20)%7200)*4;
-      return {alt:profile[k]/100,d:profile[k+1],z:profile[k+2]/10,ground:profile[k+3]/100};
-    },
     lookAngle(){return Math.asin(camera.getWorldDirection(vec()).y)/rad},
     projectSky(az,alt){
       if(active===wide)return this.project(direction(az,alt).multiplyScalar(globeRadius));

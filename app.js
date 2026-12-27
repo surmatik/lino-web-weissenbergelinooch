@@ -71,11 +71,12 @@ async function fetchWeather() {
 }
 
 app.get('/', async (req, res) => {
+  const liveMeta = frames.getLiveMeta();
   const [detail, outdoor, live, strip] = await Promise.all([
     showLiveWeather ? fetchWeather() : null,
     showLiveWeather ? weather.getOutdoorTemperature() : null,
-    frames.getLiveMeta(),
-    frames.getRollingFrames(),
+    liveMeta,
+    liveMeta.then(frames.getRollingFrames),
   ]);
 
   res.render('index', {
@@ -86,17 +87,17 @@ app.get('/', async (req, res) => {
     live,
     strip,
     forecast: detail?.days ?? [],
-    webcamBase: frames.WEBCAM_BASE,
     cacheBust: Date.now(),
   });
 });
 
 app.get('/api/status', async (req, res) => {
+  const liveMeta = frames.getLiveMeta();
   const [detail, outdoor, live, strip] = await Promise.all([
     fetchWeather(),
     weather.getOutdoorTemperature(),
-    frames.getLiveMeta(),
-    frames.getRollingFrames(),
+    liveMeta,
+    liveMeta.then(frames.getRollingFrames),
   ]);
   res.json({
     location: LOCATION,
@@ -190,7 +191,6 @@ app.get('/webcam', async (req, res) => {
       imagesPerPage,
       prevPage: page > 1 ? page - 1 : null,
       nextPage: page < totalPages ? page + 1 : null,
-      webcamBase: frames.WEBCAM_BASE,
     });
   } catch (error) {
     console.error('Galeriefehler:', error.message);
@@ -202,7 +202,6 @@ app.get('/webcam', async (req, res) => {
       imagesPerPage,
       prevPage: null,
       nextPage: null,
-      webcamBase: frames.WEBCAM_BASE,
       error: 'Die Galerie konnte gerade nicht geladen werden.',
     });
   }
@@ -212,21 +211,25 @@ app.use((req, res) => {
   res.status(404).send('Seite nicht gefunden.');
 });
 
-const server = app.listen(port, host, () => {
-  console.log(`Server läuft auf Port ${port}`);
-});
+module.exports = app;
 
-async function shutdown(signal) {
-  console.log(`${signal} empfangen, Server wird beendet…`);
-  server.close(async () => {
-    try {
-      await db.close();
-    } catch (error) {
-      console.error('Fehler beim Schliessen der Datenbank:', error.message);
-    }
-    process.exit(0);
+if (require.main === module) {
+  const server = app.listen(port, host, () => {
+    console.log(`Server läuft auf Port ${port}`);
   });
-}
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+  async function shutdown(signal) {
+    console.log(`${signal} empfangen, Server wird beendet…`);
+    server.close(async () => {
+      try {
+        await db.close();
+      } catch (error) {
+        console.error('Fehler beim Schliessen der Datenbank:', error.message);
+      }
+      process.exit(0);
+    });
+  }
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}

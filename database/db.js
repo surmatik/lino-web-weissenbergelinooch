@@ -73,16 +73,6 @@ async function getTotalImagesCount() {
   return result.rows[0].count;
 }
 
-async function getLatestArchive() {
-  const result = await pool.query(
-    `SELECT filename, timestamp
-     FROM webcam1
-     ORDER BY timestamp DESC
-     LIMIT 1`
-  );
-  return result.rows[0] || null;
-}
-
 async function close() {
   await pool.end();
 }
@@ -91,6 +81,5 @@ module.exports = {
   getImagesPerPage,
   getTotalImagesCount,
   getGalleryImages,
-  getLatestArchive,
   close,
 };

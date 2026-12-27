@@ -1,6 +1,6 @@
 import {summits} from './peaks.js?v=simple4';
 import {setup} from './layers.js?v=simple2';
-import {terrain,direction} from './land.js?v=peaks2';
+import {terrain,direction} from './land.js?v=cleanup1';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const screen=$('#overlay'),ctx=screen.getContext('2d'),slider=$('#slider'),dateField=$('#day'),notice=$('#loading');
 const zone='Europe/Zurich', form=(locale,options)=>new Intl.DateTimeFormat(locale,{timeZone:zone,...options});
@@ -10,9 +10,9 @@ const title=form('de-CH',{day:'numeric',month:'short',year:'numeric'});
 const time=t=>clock.format(t*1000),today=()=>calendar.format(Date.now());
 const deg=v=>v.toFixed(1).replace('.',',')+'°', clamp=(n,l,h)=>Math.max(l,Math.min(n,h));
 const state={view:'home',focus:'sun',elevation:null,yaw:180,pitch:9,dist:1850,fov:62,w:0,h:0};
-const palette={sun:'#ffce79',moon:'#a6ddff','03-21':'#8ef2cd','06-21':'#ffd27b','12-21':'#d6b4ff'};
+const palette={sun:'#ffce79',moon:'#a6ddff'};
 const names={sun:'Sonne',moon:'Mond'};
-let world,day,stamp,playing=false,following=false,frame,last,hit,detail=true,track=false,revision=0;
+let world,day,stamp,playing=false,following=false,frame,last,track=false,revision=0;
 const cache=new Map();
 let snapshot;
 const snowDate=form('de-CH',{day:'2-digit',month:'2-digit'});
@@ -24,9 +24,9 @@ function updateSnow(){
   const table=$('#info table'),body=table.tBodies[0];
   table.hidden=!usable;
   body.replaceChildren();
-  let label='Saison',status=current?'Keine ausreichend aktuellen Messdaten verfügbar.':'Für andere Tage gibt es keine Messwerte in dieser Ansicht.';
+  let status=current?'Keine ausreichend aktuellen Messdaten verfügbar.':'Für andere Tage gibt es keine Messwerte in dieser Ansicht.';
   if(usable){
-    label=snowDate.format(date)+' '+clock.format(date);
+    const label=snowDate.format(date)+' '+clock.format(date);
     status='Regionale Schätzung · Datenabruf '+label+' Uhr.';
     if(age>26*3600000)status+=' Die Aktualisierung ist überfällig. Wir zeigen den letzten verfügbaren Stand.';
     for(const station of snapshot.stations){
@@ -111,7 +111,7 @@ function aim(){
 }
 function reset(){
   if(state.globe)globe(false);
-  track=false;detail=true;
+  track=false;
   const mobile=innerWidth<760&&innerHeight>610;
   Object.assign(state,{elevation:null,yaw:mobile?198:179,pitch:mobile?10:15,dist:1850,fov:mobile?88:68});
   if(state.view==='home')state.pitch=9;
@@ -119,7 +119,7 @@ function reset(){
 }
 function focus(key){
   if(state.globe)globe(false);
-  state.focus=key;track=true;detail=true;
+  state.focus=key;track=true;
   aim();request();
 }
 function switchView(view){
@@ -252,8 +252,7 @@ function sphere(){
   ctx.restore();
 }
 function fullTrack(body,key){
-  const primary=!!names[key];
-  ctx.save();ctx.strokeStyle=palette[key];ctx.lineWidth=primary?2.6:1.5;
+  ctx.save();ctx.strokeStyle=palette[key];ctx.lineWidth=2.6;
   ctx.shadowBlur=3;ctx.shadowColor='#061120';
   let lastPoint,solid=null,edge=0,lit=body.visibleAtStart;
   const events=body.events.filter(e=>e.kind==='edge');
@@ -269,11 +268,9 @@ function fullTrack(body,key){
     ctx.lineTo(...p);lastPoint=p;
   }
   ctx.stroke();ctx.restore();
-  if(primary){
-    const start=world.projectSky(...body.samples[0]),end=world.projectSky(...body.samples.at(-1));
-    if(Math.hypot(start[0]-end[0],start[1]-end[1])>9){
-      for(const p of [start,end]){dot(p,4,'#102032');dot(p,2.6,palette[key])}
-    }
+  const start=world.projectSky(...body.samples[0]),end=world.projectSky(...body.samples.at(-1));
+  if(Math.hypot(start[0]-end[0],start[1]-end[1])>9){
+    for(const p of [start,end]){dot(p,4,'#102032');dot(p,2.6,palette[key])}
   }
 }
 function resize(){
@@ -286,14 +283,13 @@ const point=(az,alt,r)=>world.project(direction(az,alt).multiplyScalar(r));
 function path(body,key){
   if(state.globe)return fullTrack(body,key);
   let prev=null;
-  const dashed=!names[key];
-  ctx.save();ctx.lineWidth=dashed?1.6:2;ctx.strokeStyle=palette[key];
+  ctx.save();ctx.lineWidth=2;ctx.strokeStyle=palette[key];
   ctx.shadowColor='#112033';ctx.shadowBlur=3;
   for(let i=0;i<body.samples.length;i+=2){
     const [az,alt,ridge]=body.samples[i],p=alt>=0?world.projectSky(az,alt):null;
     if(p&&prev&&Math.abs(p[0]-prev[0])<state.w/2){
-      ctx.globalAlpha=dashed?.87:alt>ridge?.96:.48;
-      if(!dashed&&alt>ridge||i%4===0){
+      ctx.globalAlpha=alt>ridge?.96:.48;
+      if(alt>ridge||i%4===0){
         ctx.beginPath();ctx.moveTo(...prev);ctx.lineTo(...p);ctx.stroke();
       }
     }
@@ -369,7 +365,6 @@ function render(now){
     }
   }
   if(state.layers.peaks)drawPeaks(world,state,bodies);
-  hit=null;
   if(state.view!=='home'){
     const orig=point(0,0,0);
     if(orig){
@@ -443,7 +438,6 @@ function controls(){
       const [x,y]=midpoint();
       pinch={start:{...state.globe},distance:separation(),x,y};
     }
-    if(hit&&Math.abs(e.clientX-hit[0])<44&&Math.abs(e.clientY-hit[1]+12)<32){detail=!detail;request()}
   };
   screen.onpointermove=e=>{
     const p=fingers.get(e.pointerId);if(!p)return;
