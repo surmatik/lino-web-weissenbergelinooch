@@ -1,0 +1,91 @@
+input_datetime:
+  weissenberge_webcam_start:
+    name: Webcam-Aufnahme ab
+    has_date: false
+    has_time: true
+  weissenberge_webcam_end:
+    name: Webcam-Aufnahme bis
+    has_date: false
+    has_time: true
+
+shell_command:
+  weissenberge_webcam_schedule_read: python3 /config/weissenberge/webcam_schedule.py
+  weissenberge_webcam_schedule_save: >-
+    python3 /config/weissenberge/webcam_schedule.py set
+    {{ states('input_datetime.weissenberge_webcam_start') }}
+    {{ states('input_datetime.weissenberge_webcam_end') }}
+  weissenberge_export_temperature: >-
+    python3 /config/weissenberge/export_temperature.py
+    {{ states('sensor.stiebel_eltron_outdoor_temperature') | float('unavailable') }}
+    {{ as_timestamp(states.sensor.stiebel_eltron_outdoor_temperature.last_reported, 0)
+       if has_value('sensor.stiebel_eltron_outdoor_temperature') else 0 }}
+    {{ states('sensor.weissenberge_aussentemperatur_luftfeuchtigkeit') | float('unavailable') }}
+    {{ as_timestamp(states.sensor.weissenberge_aussentemperatur_luftfeuchtigkeit.last_reported, 0)
+       if has_value('sensor.weissenberge_aussentemperatur_luftfeuchtigkeit') else 0 }}
+    {{ states('sensor.weissenberge_aussentemperatur_temperatur') | float('unavailable') }}
+    {{ as_timestamp(states.sensor.weissenberge_aussentemperatur_temperatur.last_reported, 0)
+       if has_value('sensor.weissenberge_aussentemperatur_temperatur') else 0 }}
+
+
+automation:
+  - id: weissenberge_webcam_load_schedule
+    alias: Weissenberge Webcam-Zeiten beim Start laden
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: shell_command.weissenberge_webcam_schedule_read
+        response_variable: result
+      - condition: template
+        value_template: "{{ result.returncode == 0 }}"
+      - variables:
+          schedule: "{{ result.stdout | from_json }}"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.weissenberge_webcam_start
+        data:
+          time: "{{ schedule.start }}"
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.weissenberge_webcam_end
+        data:
+          time: "{{ schedule.end }}"
+
+  - id: weissenberge_export_outdoor_temperature
+    alias: Weissenberge Aussentemperatur für die Website bereitstellen
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id:
+          - sensor.stiebel_eltron_outdoor_temperature
+          - sensor.weissenberge_aussentemperatur_luftfeuchtigkeit
+          - sensor.weissenberge_aussentemperatur_temperatur
+        to: null
+      - trigger: time_pattern
+        minutes: "/5"
+    mode: queued
+    actions:
+      - action: shell_command.weissenberge_export_temperature
+
+script:
+  weissenberge_webcam_schedule_save:
+    alias: Webcam-Zeiten speichern
+    icon: mdi:content-save
+    mode: single
+    sequence:
+      - action: shell_command.weissenberge_webcam_schedule_save
+        response_variable: result
+      - action: persistent_notification.create
+        data:
+          notification_id: weissenberge_webcam_schedule
+          title: Webcam Weissenberge
+          message: >-
+            {% if result.returncode == 0 %}
+              {% set schedule = result.stdout | from_json %}
+              Aufnahmezeiten {{ schedule.start[:5] }}–{{ schedule.end[:5] }} gespeichert.
+            {% elif 'Start und Ende' in result.stderr %}
+              Start und Ende müssen verschieden sein.
+            {% else %}
+              Die Aufnahmezeiten konnten nicht gespeichert werden.
+            {% endif %}

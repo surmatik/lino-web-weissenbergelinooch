@@ -1,0 +1,65 @@
+.sky {
+  background: #f7f9f7;
+  color: #203c46;
+  padding: clamp(12px, 2vw, 22px);
+  font-variant-numeric: tabular-nums;
+}
+.sky-heading, .sky-controls, .sky-position {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sky h3, .sky p { margin: 0; }
+.sky-credit { font-size: .82rem; color: #50656b; }
+#sky-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sky-body {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 19px;
+  background: linear-gradient(155deg, #f8e7ae, #fff8df);
+  color: #433718;
+  --accent: #b3450b;
+  --ridge: #98742a;
+  --canopy: #247348;
+}
+.sky-moon {
+  background: linear-gradient(150deg, #273b62, #16273f 75%);
+  color: #f0f6ff;
+  --accent: #a0dcff;
+  --ridge: #607fa6;
+  --canopy: #61ca94;
+}
+.sky-heading h3 { display: flex; align-items: center; gap: 9px; font-size: 1.12rem; }
+.sky-heading small { font-size: .78rem; }
+.sky-orb {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(#ffcc54, #ff8824);
+  box-shadow: 0 0 13px #ffc35470;
+}
+.sky-moon .sky-orb { background: #e5f4ff; box-shadow: 0 0 15px #b7ddff55; }
+.sky-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 6px; }
+.sky-pair > div:last-child { text-align: right; }
+.sky-pair strong { display: block; font-size: clamp(1.55rem, 4vw, 2rem); line-height: 1.22; }
+.sky-pair span, .sky-position, .sky-controls { font-size: .82rem; }
+.sky-pair span { display: block; }
+.sky-position { padding: 8px 0; }
+.sky-controls { justify-content: flex-start; gap: 15px; }
+.sky-controls span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin: 0 5px 3px 0; background: var(--accent); }
+.sky-controls span + span::before { background: var(--ridge); }
+.sky canvas { display: block; width: 100%; height: 155px; }
+@media (max-width: 720px) {
+  #sky-content { grid-template-columns: minmax(0, 1fr); }
+  .sky-body { padding: 13px; }
+}
+
+.sky-controls span:nth-child(3)::before { background: var(--canopy); }

@@ -8,7 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919ao">
+  <link rel="stylesheet" href="/css/styles.css?v=himmel-nav1">
+  <link rel="stylesheet" href="/css/sky.css?v=6">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32">
@@ -51,36 +52,36 @@
   <%- include('header', { active: 'weather' }) %>
 
   <main class="app-shell weather-page">
+    <%
+      const reading = outdoor || current;
+      const formatTemp = value => value.temperature.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+    %>
+    <% if (reading) { %>
+      <section class="wx-hero" aria-label="Aktuelles Wetter">
+        <p class="wx-place">Weissenberge</p>
+        <p class="wx-temp"><%= formatTemp(reading) %><span class="wx-temp-unit">°C</span></p>
+        <% if (!outdoor) { %>
+          <p class="wx-station">Geschätzte Aussentemperatur</p>
+        <% } %>
+        <% if (current) { %>
+          <p class="wx-condition"><%= current.label %></p>
+          <% if (today) { %>
+            <div class="wx-minmax" aria-label="Temperatur heute">
+              <span class="wx-min"><span class="wx-mm-label">Min</span> <%= today.low %>°C</span>
+              <span class="wx-max"><span class="wx-mm-label">Max</span> <%= today.high %>°C</span>
+            </div>
+          <% } %>
+          <% if (current.feelsLike !== null) { %>
+            <p class="wx-feels">Gefühlt <%= Number(current.feelsLike).toLocaleString('de-DE', { maximumFractionDigits: 1 }) %> °C</p>
+          <% } %>
+        <% } %>
+      </section>
+    <% } %>
     <% if (error) { %>
       <section class="wx-panel">
         <p class="status error"><%= error %></p>
       </section>
     <% } else if (current) { %>
-      <section class="wx-hero" aria-label="Aktuelles Wetter">
-        <p class="wx-place">Weissenberge</p>
-        <p class="wx-temp-label">Aktuelle Temperatur</p>
-        <p class="wx-temp">
-          <% if (current.temperature === null) { %>
-            —<span class="wx-temp-unit">°C</span>
-          <% } else { %>
-            <%= Number(current.temperature).toLocaleString('de-CH', { minimumFractionDigits: 0, maximumFractionDigits: 1 }) %><span class="wx-temp-unit">°C</span>
-          <% } %>
-        </p>
-        <p class="wx-condition"><%= current.label %></p>
-        <% if (today) { %>
-          <div class="wx-minmax" aria-label="Temperatur heute">
-            <span class="wx-min"><span class="wx-mm-label">Min</span> <%= today.low %>°C</span>
-            <span class="wx-max"><span class="wx-mm-label">Max</span> <%= today.high %>°C</span>
-          </div>
-        <% } %>
-        <% if (current.feelsLike !== null) { %>
-          <p class="wx-feels">Gefühlt wie <%= Number(current.feelsLike).toLocaleString('de-CH', { maximumFractionDigits: 1 }) %>°C</p>
-        <% } %>
-        <% if (stationTemp !== null) { %>
-          <p class="wx-station">Messstation Weissenberge <%= stationTemp %>°C</p>
-        <% } %>
-      </section>
-
       <% if (hours && hours.length) { %>
         <section class="wx-panel wx-panel-hourly" aria-label="Stündlich">
           <h2 class="wx-panel-title">Stündlich</h2>
@@ -102,8 +103,8 @@
       <% } %>
 
       <% if (days && days.length) { %>
-        <section class="wx-panel wx-panel-daily" aria-label="7-Tage-Vorhersage">
-          <h2 class="wx-panel-title">7 Tage</h2>
+        <section class="wx-panel wx-panel-daily" aria-label="<%= days.length %>-Tage-Vorhersage">
+          <h2 class="wx-panel-title"><%= days.length %> Tage</h2>
           <%
             const preferredSparkHours = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24];
             const hasSparkData = days.some((d) => {
@@ -168,7 +169,14 @@
                 <span class="wx-day-rain"><%= day.precipProb === null || day.precipProb === 0 ? '' : day.precipProb + '%' %></span>
                 <span class="wx-day-low"><span class="wx-day-temp-label">min</span> <%= day.low %>°</span>
                 <% if (sparkLine) { %>
-                  <span class="wx-day-spark-wrap">
+                  <button
+                    type="button"
+                    class="wx-day-toggle"
+                    aria-label="Temperaturverlauf <%= dayLabel %>"
+                    aria-controls="wx-day-chart-<%= dayIndex %>"
+                    aria-expanded="<%= Boolean(day.isToday) %>"
+                  ></button>
+                  <span class="wx-day-spark-wrap" id="wx-day-chart-<%= dayIndex %>">
                     <svg
                       class="wx-day-spark"
                       viewBox="0 0 120 62"
@@ -194,6 +202,11 @@
                         points="<%= sparkLine %>"
                       />
                     </svg>
+                    <span class="wx-day-spark-times wx-day-spark-times-mobile" aria-hidden="true">
+                      <% [0, 4, 8, 12, 16, 20, 24].forEach((hour) => { %>
+                        <span style="left:<%= (hour / 24) * 100 %>%"><%= hour %></span>
+                      <% }) %>
+                    </span>
                   </span>
                 <% } else { %>
                   <span class="wx-day-spark-placeholder" aria-hidden="true"></span>
@@ -206,8 +219,11 @@
         </section>
       <% } %>
 
+    <% } %>
+    <% if (current || outdoor || sun) { %>
       <section class="wx-panel wx-panel-details" aria-label="Details">
         <h2 class="wx-panel-title">Details</h2>
+        <% if (current) { %>
         <dl class="wx-facts">
           <div class="wx-fact wx-fact-humidity">
             <dt>Luftfeuchtigkeit</dt>
@@ -225,23 +241,41 @@
             <dt>Niederschlag</dt>
             <dd><%= current.precipitation === null ? '—' : current.precipitation + ' mm' %></dd>
           </div>
-          <% if (today) { %>
-            <div class="wx-fact wx-fact-uv">
-              <dt>UV-Index</dt>
-              <dd><%= today.uvIndex === null ? '—' : today.uvIndex %></dd>
-            </div>
-            <div class="wx-fact wx-fact-sun">
-              <dt>Sonne</dt>
-              <dd><%= today.sunrise %> – <%= today.sunset %></dd>
+        </dl>
+        <% } %>
+        <dl class="wx-measurements">
+          <% for (const [label, sensor] of [['Schattenseite', outdoor], ['Sonnenseite', sun]]) { %>
+            <div>
+              <dt><%= label %></dt>
+              <dd>
+                <% if (sensor) { %>
+                  <small><%= sensor.updatedAt %> Uhr</small>
+                  <strong><%= formatTemp(sensor) %> °C</strong>
+                <% } else { %>
+                  <small>Keine Messung</small>
+                <% } %>
+              </dd>
             </div>
           <% } %>
         </dl>
       </section>
     <% } %>
 
-    <p class="weather-source"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Messstation Weissenberge</p>
+    <section class="wx-panel sky" id="sky-title" aria-label="Sonne und Mond">
+      <div id="sky-content"><p>Tagesverlauf wird geladen …</p></div>
+      <p class="sky-credit"><span id="sky-day"></span>Vom Haus aus berechnet · Gelände und ab 50 m auch Bäume und Gebäude. Die Sicht kann je nach Bewuchs und Wetter abweichen.<br>
+        Höhendaten © Bundesamt für Landestopografie <a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swissalti3d">swisstopo</a> · <a href="https://www.swisstopo.admin.ch/de/hoehenmodell-swisssurface3d-raster">swissSURFACE3D Raster</a>
+      </p>
+    </section>
+    <% if (!error) { %>
+      <p class="weather-source">
+        Prognose von <a href="https://open-meteo.com/en/docs/meteoswiss-api" target="_blank" rel="noopener noreferrer">MeteoSchweiz ICON via Open-Meteo</a>
+      </p>
+    <% } %>
   </main>
 
   <%- include('footer', { active: 'weather' }) %>
+  <script src="/js/weather.js" defer></script>
+  <script src="/js/sky.js?v=3" defer></script>
 </body>
 </html>

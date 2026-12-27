@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/styles.css?v=20260919af">
+  <link rel="stylesheet" href="/css/styles.css?v=himmel-nav1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32">
@@ -62,15 +62,16 @@
             <p class="status"><%= totalImages %> Bilder · Seite <%= page %>/<%= totalPages %></p>
           <% } %>
         </div>
-        <a class="btn-accent" href="/" aria-label="Zurück zur Live-Ansicht">← Zurück</a>
+        <a class="btn-accent" href="/" aria-label="Zurück zur Webcam">← Zurück</a>
       </div>
     </section>
 
     <% if (images.length > 0) { %>
       <div class="archive-grid">
-        <% images.forEach((image) => { %>
+        <% images.forEach((image, index) => { %>
           <a class="archive-item" href="<%= image.url %>" target="_blank" rel="noopener noreferrer">
-            <img src="<%= image.url %>" alt="Webcam <%= image.label.dateLabel %> <%= image.label.timeLabel %>" loading="lazy" onerror="this.closest('a').classList.add('is-missing')">
+            <img src="<%= image.thumbnailUrl %>" data-original="<%= image.url %>" alt="Webcam <%= image.label.dateLabel %> <%= image.label.timeLabel %>" loading="<%= index < 4 ? 'eager' : 'lazy' %>" decoding="async"
+              onerror="if (this.src !== this.dataset.original) { this.src = this.dataset.original; } else { this.closest('a').classList.add('is-missing'); }">
             <span><%= image.label.dateLabel %> <%= image.label.timeLabel %></span>
           </a>
         <% }) %>

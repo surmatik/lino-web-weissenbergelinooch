@@ -1,0 +1,8 @@
+[Unit]
+Description=Weissenberge daily snow update
+
+[Timer]
+OnCalendar=*-*-* 09:15:00 Europe/Zurich
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep three Swiss calendar days of sky data ready
+
+[Timer]
+OnCalendar=*-*-* 00:05:00 Europe/Zurich
+OnBootSec=3min
+Persistent=true
+Unit=weissenberge-sky.service
+
+[Install]
+WantedBy=timers.target

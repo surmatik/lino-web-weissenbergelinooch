@@ -33,7 +33,8 @@ Environment variables:
 - `NODE_ENV` – usually `production`
 - `DB_USER`, `DB_HOST`, `DB_NAME`, `DB_PASSWORD`, `DB_PORT` – PostgreSQL for the webcam gallery
 - `PORT` – optional, defaults to `3000`
-- `HEATING_DATA_URL` – optional override for the temperature JSON feed
+- `WEATHER_LAT`, `WEATHER_LON`, `WEATHER_ELEVATION` – optional overrides for the Open-Meteo forecast location
+- `WEATHER_SENSOR_FILE` – optional path to the read-only Home Assistant outdoor temperature export
 
 ## Local development
 

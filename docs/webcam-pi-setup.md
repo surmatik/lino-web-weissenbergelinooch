@@ -5,15 +5,15 @@ Replaces the old cron trio (`webcam-every15min.sh`, `webcam-everyhour.sh`, `webc
 
 This is **capture/storage only** — the Node website in the repo root is separate.
 
-## Capture window (hard requirement)
+## Capture window
 
 | What | When |
 |------|------|
-| Capture | **08:00–17:00** Europe/Zurich, every **15 minutes** (last slot **17:00**) |
+| Capture | Every **15 minutes** during the configured Europe/Zurich window (default **08:00–17:00**, both endpoints inclusive) |
 | Outside window | No capture, no new thumbnails, no new DB rows. `latest.jpg` keeps pointing at the last good daytime image. |
 | Retention | Daily **03:00** (any time of day is fine) |
 
-Night captures are intentionally disabled — the scene has no usable lighting.
+In Home Assistant, open **Webcam Weissenberge**, edit both times, and select **Zeiten speichern**. The Pi reads the schedule at the next quarter hour and keeps the last known schedule if the settings database is temporarily unavailable. The Home Assistant package and dashboard are under `deploy/homeassistant/`. The Pi reads the database schedule when `WEBCAM_SCHEDULE_FROM_DB=1`; otherwise it uses the default window.
 
 ## Folder structure
 
@@ -72,7 +72,7 @@ sudo usermod -aG video scrawl-minimal-storm
 
 | Unit | Schedule |
 |------|----------|
-| `webcam-capture.timer` | `08..16:00/15` + `17:00` |
+| `webcam-capture.timer` | Every quarter hour. The capture service checks the configured window. |
 | `webcam-retention.timer` | `03:00` daily |
 
 ```bash

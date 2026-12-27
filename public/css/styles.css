@@ -189,9 +189,7 @@ a {
   margin: 10px auto 0;
   padding: 12px 16px;
   border-radius: var(--radius);
-  background: rgba(252, 250, 246, 0.9);
-  border: 1px solid rgba(31, 48, 56, 0.1);
-  box-shadow: 0 8px 24px rgba(36, 64, 80, 0.1);
+  background: transparent;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -477,10 +475,31 @@ a {
 }
 
 .scrubber {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin-bottom: 12px;
 }
 
+#timelapse {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pine);
+  color: white;
+  cursor: pointer;
+}
+
+#timelapse:hover { background: var(--slate); }
+#timelapse:not(.playing) .pause,
+#timelapse.playing .play { display: none; }
+
+
 .scrubber input[type="range"] {
+  min-width: 0;
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
@@ -704,9 +723,9 @@ a {
   z-index: 50;
   transform: translateX(-50%);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
-  width: min(calc(100% - 24px), 340px);
+  width: min(calc(100% - 24px), 400px);
   padding: 6px;
   border-radius: 999px;
   background: rgba(252, 250, 246, 0.98);
@@ -841,18 +860,41 @@ a {
   color: var(--ink);
 }
 
-.wx-temp-label {
-  margin: 14px 0 0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--slate);
+.wx-measurements {
+  margin: 12px 0 0;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.wx-measurements > div,
+.wx-measurements dd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+
+.wx-measurements > div {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+
+.wx-measurements > div:last-child { padding-bottom: 0; }
+.wx-measurements small { color: var(--muted); }
+.wx-measurements strong { min-width: 4.3rem; text-align: right; }
+
+@media (max-width: 480px) {
+  .wx-hero { padding-inline: 0; }
+  .wx-measurements { font-size: .83rem; }
+  .wx-facts .wx-fact { padding: 10px; }
+  .wx-facts dd { font-size: 1rem; }
 }
 
 .wx-temp {
   margin: 2px 0 0;
-  font-size: clamp(3.4rem, 14vw, 5rem);
+  font-size: clamp(2.4rem, 9vw, 3.25rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -1418,9 +1460,6 @@ a {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .wx-temp {
-    font-size: 5.5rem;
-  }
 
   .wx-hourly {
     gap: 8px;
@@ -1456,11 +1495,11 @@ a {
   }
 
   .wx-facts {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 860px) {
+@media (width < 860px) {
   .site-header .nav {
     display: none;
   }
@@ -1562,5 +1601,74 @@ a {
   .thumb {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+.wx-day-toggle,
+.wx-day-spark-times-mobile {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .wx-daily-spark-axis,
+  .wx-day-spark-placeholder {
+    display: none;
+  }
+
+  .wx-day {
+    grid-template-columns: minmax(2.6rem, 1fr) 22px auto auto auto 44px;
+    column-gap: clamp(4px, 1.5vw, 10px);
+  }
+
+  .wx-day-high {
+    grid-column: 5;
+    grid-row: 1;
+  }
+
+  .wx-day-toggle {
+    grid-column: 6;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .wx-day-toggle::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  .wx-day-toggle[aria-expanded="true"]::before {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .wx-day-toggle[aria-expanded="false"] + .wx-day-spark-wrap {
+    display: none;
+  }
+
+  .wx-day-spark-wrap {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-bottom: 6px;
+  }
+
+  .wx-day-spark {
+    height: clamp(72px, 19vw, 112px);
+  }
+
+  .wx-day-spark-times-mobile {
+    display: block;
+    margin-top: 4px;
   }
 }

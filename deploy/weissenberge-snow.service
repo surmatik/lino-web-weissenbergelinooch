@@ -1,0 +1,14 @@
+[Unit]
+Description=Weissenberge regional snow observations
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/weissenberge-web/snow.py /opt/weissenberge-web/sky/days/snow.json
+ProtectSystem=strict
+ReadWritePaths=/opt/weissenberge-web/sky/days
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+TimeoutStartSec=100

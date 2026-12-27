@@ -1,0 +1,8 @@
+[Unit]
+Description=Weissenberge daily sun and moon paths
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker run --rm --network none -v /opt/weissenberge-web/sky/profile.json:/input/profile.json:ro -v /opt/weissenberge-web/sky/days:/output weissenberge-sky:1

@@ -10,6 +10,8 @@ from pathlib import Path
 import psycopg2
 
 from common import (
+    DATA_DIR,
+    LATEST_NAME,
     RAW_DIR,
     db_config,
     ensure_layout,
@@ -119,6 +121,12 @@ def run() -> int:
         return 0
 
     keep = choose_keepers(items, now)
+    # Keep the last live image available overnight and during capture outages.
+    latest = DATA_DIR / LATEST_NAME
+    if latest.is_symlink():
+        target = latest.resolve()
+        if target.is_relative_to(RAW_DIR.resolve()):
+            keep.add(target.relative_to(RAW_DIR.resolve()).as_posix())
     delete_rels = [rel for rel, _path, _stamp in items if rel not in keep]
     delete_db_names = [f"raw/{rel}" for rel in delete_rels]
 

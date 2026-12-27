@@ -1,0 +1,12 @@
+title: Webcam Weissenberge
+views:
+  - title: Aufnahmezeiten
+    path: aufnahmezeiten
+    cards:
+      - type: entities
+        title: Aufnahmezeiten
+        entities:
+          - input_datetime.weissenberge_webcam_start
+          - input_datetime.weissenberge_webcam_end
+          - entity: script.weissenberge_webcam_schedule_save
+            name: Zeiten speichern

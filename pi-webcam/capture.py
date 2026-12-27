@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import datetime
+from datetime import datetime, time
 from pathlib import Path
 
 import psycopg2
 
 from common import (
+    CAPTURE_END,
+    CAPTURE_START,
     DATA_DIR,
     DEVICE,
     FRAMES,
@@ -38,7 +42,7 @@ from common import (
 logger = setup_logging("capture")
 
 
-def capture_fswebcam(dest: Path) -> None:
+def capture_fswebcam(dest: Path, backlight: int = 80) -> None:
     if not shutil.which("fswebcam"):
         raise RuntimeError("fswebcam is not installed")
     if not Path(DEVICE).exists():
@@ -56,7 +60,11 @@ def capture_fswebcam(dest: Path) -> None:
         str(FRAMES),
         "--no-banner",
         "--skip",
+        "8",
+        "--delay",
         "2",
+        "--set",
+        f"Backlight Compensation={backlight}",
         str(dest),
     ]
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
@@ -65,6 +73,49 @@ def capture_fswebcam(dest: Path) -> None:
         raise RuntimeError(f"fswebcam failed: {err}")
     if not dest.is_file() or dest.stat().st_size < 1000:
         raise RuntimeError("fswebcam produced an empty or missing file")
+
+
+def measure_foreground_luminance(photo: Path) -> tuple[float, float]:
+    result = subprocess.run(
+        [
+            "ffmpeg", "-hide_banner", "-loglevel", "info", "-i", str(photo),
+            "-vf", "crop=iw:ih*0.4:0:ih*0.6,signalstats,metadata=print",
+            "-f", "null", "-",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=True,
+    )
+    values = {}
+    for line in result.stderr.splitlines():
+        if "lavfi.signalstats." in line:
+            name, _, value = line.split("lavfi.signalstats.", 1)[1].partition("=")
+            values[name] = value
+    return float(values["YAVG"]), float(values["YHIGH"])
+
+
+def capture_balanced(dest: Path) -> None:
+    capture_fswebcam(dest)
+    try:
+        average, highlights = measure_foreground_luminance(dest)
+        # Measure the snowy foreground separately from the shaded mountains and sky.
+        if average < 210 or highlights < 235:
+            return
+
+        retry = dest.with_name("reduced-backlight.jpg")
+        for level in (65, 0):
+            capture_fswebcam(retry, backlight=level)
+            candidate_average, candidate_highlights = measure_foreground_luminance(retry)
+            if 120 <= candidate_average <= average - 5 and candidate_highlights <= highlights - 6:
+                retry.replace(dest)
+                logger.info(
+                    "Reduced backlight to %s for bright foreground (luminance %.0f → %.0f)",
+                    level, average, candidate_average,
+                )
+                return
+    except (KeyError, OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        logger.warning("Exposure check failed; keeping the original capture: %s", exc)
 
 
 def make_thumbnail(src: Path, dest: Path) -> None:
@@ -86,6 +137,10 @@ def make_thumbnail(src: Path, dest: Path) -> None:
         f"pad={THUMB_WIDTH}:{THUMB_HEIGHT}:(ow-iw)/2:(oh-ih)/2",
         "-q:v",
         "4",
+        "-f",
+        "image2",
+        "-update",
+        "1",
         str(tmp),
     ]
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
@@ -116,18 +171,49 @@ def insert_db(filename: str, stamp: datetime) -> None:
         conn.close()
 
 
+def read_capture_window() -> tuple[time, time]:
+    if os.getenv("WEBCAM_SCHEDULE_FROM_DB") != "1":
+        return CAPTURE_START, CAPTURE_END
+
+    cache = DATA_DIR / ".capture-window.json"
+    try:
+        cfg = db_config()
+        with psycopg2.connect(
+            host=cfg.host, port=cfg.port, dbname=cfg.name,
+            user=cfg.user, password=cfg.password, connect_timeout=4,
+            options="-c statement_timeout=4000",
+        ) as conn, conn.cursor() as cur:
+            cur.execute("SELECT start_time, end_time FROM public.webcam_schedule WHERE id = 1")
+            start, end = cur.fetchone()
+        try:
+            tmp = cache.with_suffix(".tmp")
+            tmp.write_text(json.dumps([start.isoformat(), end.isoformat()]))
+            atomic_replace(tmp, cache)
+        except OSError as exc:
+            logger.warning("Could not save the local capture window: %s", exc)
+        return start, end
+    except (psycopg2.Error, RuntimeError, TypeError) as exc:
+        logger.warning("Could not load capture times; using the last local settings: %s", exc)
+        try:
+            start, end = json.loads(cache.read_text())
+            return time.fromisoformat(start), time.fromisoformat(end)
+        except (OSError, ValueError, TypeError):
+            return CAPTURE_START, CAPTURE_END
+
+
 def run(*, respect_window: bool = False) -> int:
     ensure_layout()
     moment = now_local()
 
-    # Manual runs always capture; only the systemd timer passes --scheduled.
-    if respect_window and not in_capture_window(moment):
-        logger.info(
-            "Outside capture window (08:00–17:00 %s) — skipping (local=%s)",
-            moment.tzname(),
-            moment.strftime("%H:%M"),
-        )
-        return 0
+    if respect_window:
+        start, end = read_capture_window()
+        if not in_capture_window(moment, start, end):
+            logger.info(
+                "Outside capture window (%s–%s %s); skipping local time %s",
+                start.strftime("%H:%M"), end.strftime("%H:%M"), moment.tzname(),
+                moment.strftime("%H:%M"),
+            )
+            return 0
 
     rel_name = relative_raw_name(moment)
     final_raw = RAW_DIR / rel_name
@@ -139,7 +225,7 @@ def run(*, respect_window: bool = False) -> int:
         tmp_raw = Path(tmpdir) / "capture.jpg"
         try:
             logger.info("Capturing %s via %s …", rel_name, DEVICE)
-            capture_fswebcam(tmp_raw)
+            capture_balanced(tmp_raw)
             final_raw.parent.mkdir(parents=True, exist_ok=True)
             staging = final_raw.with_suffix(".jpg.part")
             if staging.exists():
@@ -165,7 +251,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--scheduled",
         action="store_true",
-        help="Respect 08:00–17:00 window (used by the systemd timer)",
+        help="Respect the configured window (used by the systemd timer)",
     )
     return parser.parse_args(argv)
 

@@ -71,14 +71,14 @@ def now_local() -> datetime:
     return datetime.now(TZ)
 
 
-def in_capture_window(moment: datetime | None = None) -> bool:
-    """True if local time is between 08:00 and 17:00 inclusive (last slot 17:00)."""
-    moment = moment or now_local()
-    local = moment.astimezone(TZ)
-    minutes = local.hour * 60 + local.minute
-    start = CAPTURE_START.hour * 60 + CAPTURE_START.minute
-    end = CAPTURE_END.hour * 60 + CAPTURE_END.minute
-    return start <= minutes <= end
+def in_capture_window(
+    moment: datetime | None = None, start: time = CAPTURE_START, end: time = CAPTURE_END,
+) -> bool:
+    """Check the local capture window, including its endpoint and overnight ranges."""
+    local = (moment or now_local()).astimezone(TZ).time().replace(second=0, microsecond=0)
+    if start <= end:
+        return start <= local <= end
+    return local >= start or local <= end
 
 
 def ensure_layout() -> None:
