@@ -1,5 +1,5 @@
-import {summits} from './peaks.js';
-import {setup} from './layers.js';
+import {summits} from './peaks.js?v=simple2';
+import {setup} from './layers.js?v=simple2';
 import {terrain,direction} from './land.js?v=peaks1';
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const screen=$('#overlay'),ctx=screen.getContext('2d'),slider=$('#slider'),dateField=$('#day'),notice=$('#loading');

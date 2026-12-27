@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0c1926">
 <title>Weissenberge · Himmel in 3D</title>
-<link rel="stylesheet" href="/himmel/atlas.css?v=simple1">
+<link rel="stylesheet" href="/himmel/atlas.css?v=simple2">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -91,13 +91,11 @@
  ['roads','Strassen','#baa494',true],
  ['water','Gewässer','#78a5bf',true],
  ['clouds','Wolken in 3D','#b8cde0',false],
- ['fog','Talnebel','#97aabc',false],
- ['preview','Vorschau statt Wetterdaten','#8599b0',false]
+ ['fog','Talnebel','#97aabc',false]
 ]) { %>
 <label><i style="background:<%=c%>"></i><%=title%><input type="checkbox" name="<%=key%>" <%=on?'checked':''%>></label>
 <% } %>
 <p id="peakStatus" hidden></p>
-<p id="airStatus" role="status"></p>
 <p id="mapStatus">Karte und Gipfel © <a href="https://www.swisstopo.admin.ch/" target="_blank" rel="noopener">swisstopo</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
 <form method="dialog"><button class="done">Fertig</button></form>
 </dialog>
@@ -112,7 +110,7 @@
 </dialog>
 <dialog id="info"><button id="close" aria-label="Schliessen">×</button><h2>Den Himmel erkunden</h2>
 <p>Unter «Ebenen» kannst du Bergnamen einblenden. Jede Markierung zeigt die Gipfelhöhe und die horizontale Luftlinie vom Haus aus. Beim Drehen und Zoomen ändert sich die Auswahl. Wege und Gewässer sind verbreitert. Kartendaten © swisstopo, swissTLM3D und swissNAMES3D 2026.</p>
-<p>Berg- und Gebäudeschatten folgen der Sonne. Wolken und Nebel sind räumliche Schätzungen. Die Vorschau zeigt beispielhaftes Wetter.</p>
+<p>Berg- und Gebäudeschatten folgen der Sonne. Wolken und Nebel sind räumliche Schätzungen.</p>
 <p id="starStatus">8’785 Sterne aus dem <a href="https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239" target="_blank" rel="noopener">Hipparcos-Katalog</a> (ESA 1997, CDS/VizieR). Für den Nachthimmel «Vom Haus» oder «Übersicht» wählen und nach oben schauen.</p>
 
 <p>Die Ansicht startet mit der aktuellen Schweizer Uhrzeit und läuft mit. Nach einer manuellen Auswahl kehrst du mit «Jetzt» zur aktuellen Zeit zurück. Ziehe zum Drehen und zoome mit zwei Fingern oder dem Mausrad.</p>
@@ -124,5 +122,5 @@
 <p><strong>Schnee</strong> · Tippe unten auf «Schnee» für Messwerte und Quellen. Für heute schätzen wir die Schneeflächen aus regionalen Messungen. Andere Tage zeigen eine saisonale Simulation.</p>
 <p>swissALTI3D · swissSURFACE3D Raster · <a href="https://www.swisstopo.admin.ch/de/landschaftmodell-swissbuildings3d-3-0-beta" target="_blank" rel="noopener">swissBUILDINGS3D 3.0 Beta</a> · PyEphem</p>
 </dialog>
-<script type="module" src="/himmel/atlas.js?v=simple1"></script>
+<script type="module" src="/himmel/atlas.js?v=simple2"></script>
 </body></html>
