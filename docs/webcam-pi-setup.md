@@ -1,114 +1,49 @@
-# Weissenberge Pi Webcam Capture
+# Raspberry Pi einrichten
 
-Backend that runs on **lino-home-weissenberge-pi-webcam-01** (Raspberry Pi OS).
-Replaces the old cron trio (`webcam-every15min.sh`, `webcam-everyhour.sh`, `webcam-everyday.py`).
+Der Pi betreibt die USB-Kamera, das Bildarchiv und einen Nginx für den privaten Bildabruf. Er braucht Zugriff auf PostgreSQL. Die Website und der öffentliche Bildcache laufen auf dem Webhost.
 
-This is **capture/storage only** — the Node website in the repo root is separate.
+## Erstinstallation
 
-## Capture window
+Raspberry Pi OS mit systemd und Python ab 3.10 verwenden. Der Benutzer und die Pfade in den [Units](../pi-webcam/systemd/) müssen zur Maschine passen. Bei geänderten Werten auch Installer und Nginx anpassen. Das Installationsskript aus einem separaten Checkout starten.
 
-| What | When |
-|------|------|
-| Capture | Every **15 minutes** during the configured Europe/Zurich window (default **08:00–17:00**, both endpoints inclusive) |
-| Outside window | No capture, no new thumbnails, no new DB rows. `latest.jpg` keeps pointing at the last good daytime image. |
-| Retention | Daily **03:00** (any time of day is fine) |
-
-In Home Assistant, open **Webcam Weissenberge**, edit both times, and select **Zeiten speichern**. The Pi reads the schedule at the next quarter hour and keeps the last known schedule if the settings database is temporarily unavailable. The Home Assistant package and dashboard are under `deploy/homeassistant/`. The Pi reads the database schedule when `WEBCAM_SCHEDULE_FROM_DB=1`; otherwise it uses the default window.
-
-## Folder structure
-
-Default data root: `/var/lib/webcam` (`WEBCAM_DATA_DIR`).
-
-```text
-/var/lib/webcam/
-  latest.jpg          → symlink to newest raw image (atomic swap)
-  webcam.jpg          → same target (legacy URL for the website)
-  raw/YYYY/MM/DD/HHMMSS.jpg
-  thumbs/YYYY/MM/DD/HHMMSS.jpg
-  logs/capture.log
-  logs/retention.log
-```
-
-DB table `webcam1` stores `filename` like `raw/2026/09/19/120000.jpg` plus `timestamp`.
-
-## Retention policy
-
-| Age | Keep |
-|-----|------|
-| **Current local calendar day** | Every 15‑minute frame |
-| **Older days** | **1 image per day** (closest to 12:00), kept permanently |
-
-When a raw file is deleted, the matching thumbnail and `webcam1` row are deleted too.
-
-## Capture settings
-
-- Tool: `fswebcam`
-- Resolution: 1280×720
-- Frames to average: **8** (was 50)
-- JPEG quality: ~85
-- Write path: temp file → `rename()` into `raw/…` (Nginx never serves a half-written file)
-- Thumbnails: `ffmpeg` → 320×180 under `thumbs/`
-
-## Install (on the Pi)
-
-```bash
-# From a checkout of this repo:
+```sh
 cd pi-webcam
 sudo ./install.sh
-sudo nano /opt/weissenberge-webcam/.env   # set DB_* secrets
-sudo systemctl restart webcam-capture.timer
-```
-
-Manual packages if not using `install.sh`:
-
-```bash
-sudo apt install fswebcam ffmpeg python3-venv
-python3 -m venv /opt/weissenberge-webcam/.venv
-/opt/weissenberge-webcam/.venv/bin/pip install -r requirements.txt
-sudo usermod -aG video scrawl-minimal-storm
-```
-
-### systemd timers
-
-| Unit | Schedule |
-|------|----------|
-| `webcam-capture.timer` | Every quarter hour. The capture service checks the configured window. |
-| `webcam-retention.timer` | `03:00` daily |
-
-```bash
+sudoedit /opt/weissenberge-webcam/.env
+sudo systemctl enable --now webcam-capture.timer webcam-retention.timer
 systemctl list-timers 'webcam-*'
-# Manual test capture — always takes a frame (ignores 08:00–17:00)
-sudo -u scrawl-minimal-storm /opt/weissenberge-webcam/.venv/bin/python /opt/weissenberge-webcam/capture.py
 ```
 
-The timer invokes `capture.py --scheduled` (skips outside the daytime window). A plain manual run never skips for time-of-day.
+Die [Vorlage](../pi-webcam/.env.example) beschreibt Kamera und Datenbank. Für den Pi eine eigene Rolle mit [Aufnahmerechten](../deploy/README.md) verwenden. Mit `WEBCAM_SCHEDULE_FROM_DB=1` gilt der [Zeitplan aus Home Assistant](../deploy/homeassistant/README.md). Ohne diese Einstellung gelten 08:00 bis 17:00 Uhr einschliesslich. Die Timer laufen zur lokalen Systemzeit, daher Europe/Zurich prüfen. Doppelte Cronjobs vor der Umstellung deaktivieren.
 
-Services run as **scrawl-minimal-storm** (in group `video`), not via `sudo bash`.
+## Bildserver
 
-After enabling timers, **remove the old cron jobs** (`webcam-every15min.sh`, `webcam-everyhour.sh`, `webcam-everyday.py`) so they do not double-capture.
+Für eine neue Docker-Installation `PI_BIND` auf die Tailscale-IP des Pi setzen. `LEGACY_WEB_ROOT` kann auf ein vorhandenes Verzeichnis mit `webcam/` für alte Archivbilder zeigen. Ohne alte Bilder genügt ein leeres Verzeichnis. Eine bestehende Nginx-Installation kann weitere Dienste bedienen. Vor dem Einsatz prüfen, ob Port 8081 bereits belegt ist.
 
-### Nginx
-
-Include the snippet and reload:
-
-```nginx
-include /etc/nginx/snippets/weissenberge-webcam.conf;
+```sh
+# Im Ordner pi-webcam, nachdem PI_BIND in der Shell exportiert wurde
+mkdir -p legacy
+docker compose config -q
+docker compose up -d
+docker compose exec nginx nginx -t
+curl -fsSI "http://$PI_BIND:8081/webcam/webcam.jpg"
 ```
 
-Access logging is **off** for webcam image paths to reduce SD wear. Serves `latest.jpg` / `webcam.jpg`, `raw/`, and `thumbs/`.
+Alternativ die [Nginx-Regeln](../pi-webcam/nginx/weissenberge-webcam.conf) in den bestehenden Server aufnehmen. `/var/lib/webcam` im Container unter demselben Pfad schreibgeschützt einbinden, damit die Symlinks aufgelöst werden. Vor der ersten Aufnahme ist ein 404 möglich.
 
-## Environment variables
+## Aufnahme und Bereinigung
 
-See [`.env.example`](../pi-webcam/.env.example). Required:
+- `capture.py --scheduled` prüft alle 15 Minuten das Zeitfenster. Bei einem Datenbankausfall gilt der letzte lokale Zeitplan, sonst das Standardfenster. Ein Aufruf ohne `--scheduled` nimmt auch ausserhalb des Fensters ein Bild auf.
+- `fswebcam` erfasst standardmässig 1’280 × 720 Pixel mit acht Frames. FFmpeg misst die Helligkeit im unteren Bildbereich. Bei Überbelichtung prüft das Skript Aufnahmen mit geringerer Gegenlichtkorrektur.
+- Originale liegen in `raw/YYYY/MM/DD/HHMMSS.jpg`, Vorschaubilder in `thumbs/`. `latest.jpg` und `webcam.jpg` zeigen auf die letzte Aufnahme. PostgreSQL speichert den relativen Originalpfad.
+- `retention.py` läuft um 03:00 Uhr. Der aktuelle Tag bleibt vollständig. Für ältere Tage bleibt die Aufnahme am nächsten zu 12 Uhr erhalten, zusätzlich das Ziel des aktuellen Bildlinks. Betroffene Datenbankeinträge werden vor dem Löschen der Dateien entfernt.
 
-| Variable | Purpose |
-|----------|---------|
-| `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USER` / `DB_PASSWORD` | Postgres (`webcam1`) |
-| `WEBCAM_DATA_DIR` | Storage root (default `/var/lib/webcam`) |
-| `WEBCAM_DEVICE` | e.g. `/dev/video0` |
+## Diagnose
 
-Never commit a real `.env`.
+```sh
+journalctl -u webcam-capture.service -n 40
+journalctl -u webcam-retention.service -n 40
+readlink -f /var/lib/webcam/latest.jpg
+```
 
-## Graceful failure
-
-If `fswebcam` fails (busy camera, USB glitch), the script logs the error and exits non‑zero **without** changing `latest.jpg` / `webcam.jpg`, so the website keeps showing the last successful daytime frame overnight and during outages.
+Vor manueller Bereinigung Datenbank und Bildverzeichnisse gemeinsam sichern. Die Protokolle unter `/var/lib/webcam/logs/` helfen, USB-Probleme, Bildverarbeitung und fehlende DB-Rechte zu unterscheiden.

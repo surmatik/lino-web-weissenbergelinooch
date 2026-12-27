@@ -4,10 +4,9 @@ Die Route /himmel ist über «Himmel in 3D» in der Desktop- und Mobilnavigation
 
 Aus dem Projektordner mit der Python-Umgebung für das Geländeprofil bauen. astronomy/landscape.py liest ~/.cache/wb-terrain/skyline.json und die im Profil genannten GeoTIFF-Kacheln und erzeugt public/himmel/relief.bin. Die Datei ist bereits gzip-komprimiert und wird mit Content-Encoding gzip ausgeliefert. Die Achsen des Modells zeigen nach geografisch Ost und Süd. Das Modell enthält 641 × 641 Höhen und Kronenhöhen. Die gesonderte Sichtkante enthält 7200 Richtungen.
 
-Die Tagesdaten für heute kommen wie bisher aus /api/himmel. Der zusätzliche Kalenderdienst läuft mit dem Bild weissenberge-sky:1 als Basis, nutzt dasselbe private Profil und berechnet andere Tage von 2000 bis 2099. Er ist nur auf dem Loopback des Hosts erreichbar. Für einen Profilwechsel Relief neu erzeugen, Kalendercontainer neu erstellen und statische Dateien aktualisieren. Nach Änderungen am Rechenkern auch das Kalenderimage neu bauen.
+Die Tagesdaten für heute kommen wie bisher aus /api/himmel. Der zusätzliche Kalenderdienst läuft in einem separaten Python-Image, nutzt dasselbe private Profil und berechnet andere Tage von 2000 bis 2099. Er ist nur auf dem Loopback des Hosts erreichbar. Für einen Profilwechsel Relief neu erzeugen, Kalendercontainer neu erstellen und statische Dateien aktualisieren. Nach Änderungen am Rechenkern auch das Kalenderimage neu bauen.
 
-    docker build -t weissenberge-calendar:2 -f astronomy/Calendar.Dockerfile astronomy
-    docker run -d --name weissenberge-calendar-v2 --restart always --network host --read-only --cap-drop ALL --security-opt no-new-privileges --cpus 0.85 --memory 180m -v /opt/weissenberge-web/sky/profile.json:/input/profile.json:ro weissenberge-calendar:2
+Der [Deployment-Leitfaden](README.md) beschreibt die benötigten Mounts, Ports und den Start mit Compose.
 
 WebGL 2 wird vorausgesetzt. Three.js r180 ist unter public/himmel zusammen mit seiner MIT-Lizenz lokal enthalten.
 
