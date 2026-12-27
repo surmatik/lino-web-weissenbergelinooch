@@ -214,7 +214,8 @@ function globe(enable){
   $('#whole').classList.toggle('active',enable);
   all('[data-view]').forEach(b=>b.classList.toggle('active',!enable&&b.dataset.view===state.view));
   $('#whole').setAttribute('aria-pressed',String(enable));
-  $('#hint').textContent=enable?'24 Stunden · Freie Sicht durchgezogen · Verdeckt gestrichelt · Links ziehen zum Drehen · Rechts ziehen zum Verschieben':'Nach unten ziehen für den Blick in den Himmel · Scrollen zum Zoomen';
+  $('#hint').hidden=!enable;
+  $('#hint').textContent=enable?'24 Stunden · Freie Sicht durchgezogen · Verdeckt gestrichelt · Links ziehen zum Drehen · Rechts ziehen zum Verschieben':'';
   request();
 }
 function fitGlobe(){
