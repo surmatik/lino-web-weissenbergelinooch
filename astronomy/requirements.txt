@@ -1,5 +1,5 @@
 ephem==4.2.1
-numpy==2.5.5
+numpy==2.6.0
 pyproj==3.8.0
 rasterio==1.5.2
 requests==2.34.2
